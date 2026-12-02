@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #F8FAFC;
+    color: #1E293B;
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .agri-card {
+    @apply bg-white rounded-2xl border border-slate-200/80 shadow-card transition-all duration-200;
+  }
+
+  .agri-card-hover {
+    @apply agri-card hover:shadow-soft hover:border-emerald-200;
+  }
+
+  .agri-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-agri-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-150 hover:bg-agri-primaryDark focus:outline-none focus:ring-2 focus:ring-agri-primary/30 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .agri-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition-all duration-150 hover:border-agri-primary/40 hover:bg-agri-secondary/40 hover:text-agri-primary focus:outline-none focus:ring-2 focus:ring-agri-primary/20;
+  }
+
+  .agri-input {
+    @apply w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-800 placeholder:text-slate-400 transition-colors focus:border-agri-primary focus:outline-none focus:ring-2 focus:ring-agri-primary/15;
+  }
+}
