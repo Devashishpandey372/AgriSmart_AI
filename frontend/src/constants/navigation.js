@@ -1,5 +1,6 @@
 import {
   FiActivity,
+  FiClock,
   FiCloudRain,
   FiCompass,
   FiDroplet,
@@ -27,7 +28,7 @@ export const SIDEBAR_NAV_ITEMS = [
     path: '/farms',
     icon: FiMapPin,
     phase: 'Phase 2',
-    ready: false,
+    ready: true,
     description: 'Register multiple farm plots, track soil types, acreage, and crop history.',
   },
   {
@@ -36,7 +37,7 @@ export const SIDEBAR_NAV_ITEMS = [
     path: '/soil',
     icon: FiLayers,
     phase: 'Phase 3',
-    ready: false,
+    ready: true,
     description: 'Record N, P, K, pH, temperature, humidity, and rainfall to monitor soil health.',
   },
   {
@@ -45,8 +46,17 @@ export const SIDEBAR_NAV_ITEMS = [
     path: '/crop-recommendation',
     icon: FiCompass,
     phase: 'Phase 3',
-    ready: false,
+    ready: true,
     description: 'Machine Learning crop advisory powered by FastAPI and Scikit-learn.',
+  },
+  {
+    label: 'Prediction History',
+    labelHi: 'सुझाव इतिहास',
+    path: '/crop-history',
+    icon: FiClock,
+    phase: 'Phase 3',
+    ready: true,
+    description: 'View all past crop recommendations, confidence scores, and soil inputs.',
   },
   {
     label: 'Fertilizer Advisory',
@@ -108,7 +118,7 @@ export const SIDEBAR_NAV_ITEMS = [
     path: '/profile',
     icon: FiUser,
     phase: 'Phase 2',
-    ready: false,
+    ready: true,
     description: 'Manage personal details, preferred language, and location information.',
   },
 ];

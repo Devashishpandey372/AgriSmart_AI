@@ -1,18 +1,27 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { FiArrowRight, FiMenu, FiX } from 'react-icons/fi';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { FiArrowRight, FiLogOut, FiMenu, FiX } from 'react-icons/fi';
 import Logo from '../common/Logo';
 import LanguageSwitch from '../common/LanguageSwitch';
+import { useAuth } from '../../context/AuthContext';
 
 export default function PublicNavbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isAuthenticated, user, logout } = useAuth();
 
   const navLinks = [
     { label: 'Features', href: '/#features' },
     { label: 'How It Works', href: '/#workflow' },
-    { label: 'Dashboard Preview', to: '/dashboard' },
+    { label: 'Dashboard', to: '/dashboard' },
   ];
+
+  const handleLogout = async () => {
+    await logout();
+    setMobileOpen(false);
+    navigate('/login');
+  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
@@ -45,13 +54,32 @@ export default function PublicNavbar() {
 
         <div className="hidden items-center gap-3 md:flex">
           <LanguageSwitch />
-          <Link to="/login" className="agri-btn-secondary px-4 py-2">
-            Login
-          </Link>
-          <Link to="/register" className="agri-btn-primary px-4 py-2">
-            Get Started
-            <FiArrowRight className="h-4 w-4" />
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link to="/dashboard" className="agri-btn-primary px-4 py-2">
+                {user?.name?.split(' ')[0] || 'Dashboard'}
+                <FiArrowRight className="h-4 w-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="agri-btn-secondary px-3.5 py-2"
+              >
+                <FiLogOut className="h-4 w-4" />
+                Logout
+              </button>
+            </>
+          ) : (
+            <>
+              <Link to="/login" className="agri-btn-secondary px-4 py-2">
+                Login
+              </Link>
+              <Link to="/register" className="agri-btn-primary px-4 py-2">
+                Get Started
+                <FiArrowRight className="h-4 w-4" />
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -91,20 +119,41 @@ export default function PublicNavbar() {
             <div className="flex items-center justify-between border-t border-slate-100 pt-3">
               <LanguageSwitch />
               <div className="flex gap-2">
-                <Link
-                  to="/login"
-                  onClick={() => setMobileOpen(false)}
-                  className="agri-btn-secondary px-3.5 py-2 text-xs"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setMobileOpen(false)}
-                  className="agri-btn-primary px-3.5 py-2 text-xs"
-                >
-                  Register
-                </Link>
+                {isAuthenticated ? (
+                  <>
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setMobileOpen(false)}
+                      className="agri-btn-primary px-3.5 py-2 text-xs"
+                    >
+                      Dashboard
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      className="agri-btn-secondary px-3.5 py-2 text-xs"
+                    >
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      onClick={() => setMobileOpen(false)}
+                      className="agri-btn-secondary px-3.5 py-2 text-xs"
+                    >
+                      Login
+                    </Link>
+                    <Link
+                      to="/register"
+                      onClick={() => setMobileOpen(false)}
+                      className="agri-btn-primary px-3.5 py-2 text-xs"
+                    >
+                      Register
+                    </Link>
+                  </>
+                )}
               </div>
             </div>
           </div>

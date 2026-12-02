@@ -1,67 +1,57 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FiAlertCircle, FiCheckCircle, FiInfo } from 'react-icons/fi';
+import { Link, useNavigate } from 'react-router-dom';
+import { FiAlertCircle, FiEye, FiEyeOff } from 'react-icons/fi';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import { INDIAN_STATES } from '../constants/regions';
+import { useAuth } from '../context/AuthContext';
+import { getApiErrorMessage, getApiFieldErrors } from '../services/api';
 
 const INITIAL_FORM = {
-  fullName: '',
+  name: '',
   email: '',
-  mobile: '',
+  phone: '',
   password: '',
-  preferredLanguage: 'en',
+  confirmPassword: '',
+  language: 'en',
   village: '',
   district: '',
   state: '',
   pinCode: '',
 };
 
-const INDIAN_STATES = [
-  'Andhra Pradesh',
-  'Assam',
-  'Bihar',
-  'Chhattisgarh',
-  'Gujarat',
-  'Haryana',
-  'Himachal Pradesh',
-  'Jharkhand',
-  'Karnataka',
-  'Kerala',
-  'Madhya Pradesh',
-  'Maharashtra',
-  'Odisha',
-  'Punjab',
-  'Rajasthan',
-  'Tamil Nadu',
-  'Telangana',
-  'Uttar Pradesh',
-  'Uttarakhand',
-  'West Bengal',
-  'Other',
-];
-
 export default function RegisterPage() {
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
-  const [phaseNotice, setPhaseNotice] = useState('');
+  const [serverError, setServerError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const { register } = useAuth();
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: '' }));
-    setPhaseNotice('');
+    setServerError('');
   };
 
   const validate = () => {
     const nextErrors = {};
-    if (!formData.fullName.trim()) nextErrors.fullName = 'Full name is required.';
-    if (!/^\S+@\S+\.\S+$/.test(formData.email)) {
+    if (!formData.name.trim() || formData.name.trim().length < 2) {
+      nextErrors.name = 'Full name must be at least 2 characters.';
+    }
+    if (!/^\S+@\S+\.\S+$/.test(formData.email.trim())) {
       nextErrors.email = 'Enter a valid email address.';
     }
-    if (!/^[6-9]\d{9}$/.test(formData.mobile.trim())) {
-      nextErrors.mobile = 'Enter a valid 10-digit mobile number.';
+    if (!/^[6-9]\d{9}$/.test(formData.phone.trim())) {
+      nextErrors.phone = 'Enter a valid 10-digit mobile number.';
     }
     if (!formData.password || formData.password.length < 8) {
       nextErrors.password = 'Password must be at least 8 characters.';
+    }
+    if (formData.confirmPassword !== formData.password) {
+      nextErrors.confirmPassword = 'Passwords do not match.';
     }
     if (!formData.village.trim()) nextErrors.village = 'Village is required.';
     if (!formData.district.trim()) nextErrors.district = 'District is required.';
@@ -72,7 +62,7 @@ export default function RegisterPage() {
     return nextErrors;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = validate();
     if (Object.keys(nextErrors).length > 0) {
@@ -80,9 +70,20 @@ export default function RegisterPage() {
       return;
     }
 
-    setPhaseNotice(
-      'All 9 registration fields validated cleanly. Saving hashed user credentials to MongoDB via POST /api/auth/register will be connected in Phase 2.'
-    );
+    setSubmitting(true);
+    setServerError('');
+    try {
+      await register(formData);
+      navigate('/dashboard', { replace: true });
+    } catch (error) {
+      setServerError(getApiErrorMessage(error, 'Registration failed. Please verify your details.'));
+      const apiFieldErrors = getApiFieldErrors(error);
+      if (Object.keys(apiFieldErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...apiFieldErrors }));
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const renderError = (field) =>
@@ -107,63 +108,57 @@ export default function RegisterPage() {
               Register for AgriSmart AI
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              Set up your farmer profile and regional details for localized farm advisories.
+              Create your secure account to manage farms, soil records, and crop advisories.
             </p>
           </div>
 
-          {phaseNotice && (
-            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-agri-secondary/60 p-3.5 text-xs text-emerald-950">
-              <FiInfo className="mt-0.5 h-4 w-4 shrink-0 text-agri-primary" />
-              <div>
-                <p className="font-bold flex items-center gap-1">
-                  <FiCheckCircle className="h-3.5 w-3.5" />
-                  Phase 1 Validation Passed
-                </p>
-                <p className="mt-0.5 leading-relaxed">{phaseNotice}</p>
-              </div>
+          {serverError && (
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700">
+              <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{serverError}</span>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="fullName" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Full Name
+                <label htmlFor="name" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Full Name *
                 </label>
                 <input
-                  id="fullName"
-                  name="fullName"
+                  id="name"
+                  name="name"
                   type="text"
-                  value={formData.fullName}
+                  value={formData.name}
                   onChange={handleChange}
                   placeholder="Ramesh Kumar"
                   className="agri-input"
                 />
-                {renderError('fullName')}
+                {renderError('name')}
               </div>
 
               <div>
-                <label htmlFor="mobile" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Mobile Number
+                <label htmlFor="phone" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Mobile Number *
                 </label>
                 <input
-                  id="mobile"
-                  name="mobile"
+                  id="phone"
+                  name="phone"
                   type="tel"
                   maxLength={10}
-                  value={formData.mobile}
+                  value={formData.phone}
                   onChange={handleChange}
                   placeholder="9876543210"
                   className="agri-input"
                 />
-                {renderError('mobile')}
+                {renderError('phone')}
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="email" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Email Address
+                  Email Address *
                 </label>
                 <input
                   id="email"
@@ -178,34 +173,16 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label htmlFor="password" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Password
-                </label>
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  placeholder="Minimum 8 characters"
-                  className="agri-input"
-                />
-                {renderError('password')}
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
                 <label
-                  htmlFor="preferredLanguage"
+                  htmlFor="language"
                   className="mb-1.5 block text-xs font-semibold text-slate-700"
                 >
-                  Preferred Language
+                  Preferred Language *
                 </label>
                 <select
-                  id="preferredLanguage"
-                  name="preferredLanguage"
-                  value={formData.preferredLanguage}
+                  id="language"
+                  name="language"
+                  value={formData.language}
                   onChange={handleChange}
                   className="agri-input"
                 >
@@ -213,10 +190,59 @@ export default function RegisterPage() {
                   <option value="hi">हिंदी (Hindi)</option>
                 </select>
               </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="password" className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Password *
+                </label>
+                <div className="relative">
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    value={formData.password}
+                    onChange={handleChange}
+                    placeholder="Minimum 8 characters"
+                    className="agri-input pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                  >
+                    {showPassword ? <FiEyeOff className="h-4 w-4" /> : <FiEye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {renderError('password')}
+              </div>
 
               <div>
+                <label
+                  htmlFor="confirmPassword"
+                  className="mb-1.5 block text-xs font-semibold text-slate-700"
+                >
+                  Confirm Password *
+                </label>
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type={showPassword ? 'text' : 'password'}
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  placeholder="Re-enter password"
+                  className="agri-input"
+                />
+                {renderError('confirmPassword')}
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
                 <label htmlFor="village" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  Village
+                  Village *
                 </label>
                 <input
                   id="village"
@@ -229,12 +255,10 @@ export default function RegisterPage() {
                 />
                 {renderError('village')}
               </div>
-            </div>
 
-            <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label htmlFor="district" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  District
+                  District *
                 </label>
                 <input
                   id="district"
@@ -247,10 +271,12 @@ export default function RegisterPage() {
                 />
                 {renderError('district')}
               </div>
+            </div>
 
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label htmlFor="state" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  State
+                  State *
                 </label>
                 <select
                   id="state"
@@ -271,7 +297,7 @@ export default function RegisterPage() {
 
               <div>
                 <label htmlFor="pinCode" className="mb-1.5 block text-xs font-semibold text-slate-700">
-                  PIN Code
+                  PIN Code *
                 </label>
                 <input
                   id="pinCode"
@@ -287,8 +313,8 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <button type="submit" className="agri-btn-primary w-full py-3">
-              Create Farmer Account
+            <button type="submit" disabled={submitting} className="agri-btn-primary w-full py-3">
+              {submitting ? 'Creating Account...' : 'Create Farmer Account'}
             </button>
           </form>
 

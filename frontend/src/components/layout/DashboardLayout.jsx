@@ -1,23 +1,28 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   FiCheckCircle,
   FiDatabase,
-  FiLogIn,
+  FiLogOut,
   FiMenu,
   FiRefreshCw,
+  FiUser,
   FiX,
 } from 'react-icons/fi';
 import Logo from '../common/Logo';
 import LanguageSwitch from '../common/LanguageSwitch';
 import { SIDEBAR_NAV_ITEMS } from '../../constants/navigation';
 import { fetchHealthStatus } from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
 
 export default function DashboardLayout({ title, subtitle, children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [health, setHealth] = useState({ status: 'checking', db: 'checking' });
   const [lang, setLang] = useState(() => localStorage.getItem('agrismart_lang') || 'en');
+  const [loggingOut, setLoggingOut] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
   const checkBackendHealth = async () => {
     setHealth({ status: 'checking', db: 'checking' });
@@ -40,11 +45,21 @@ export default function DashboardLayout({ title, subtitle, children }) {
     setSidebarOpen(false);
   }, [location.pathname]);
 
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    try {
+      await logout();
+      navigate('/login');
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
   const SidebarContent = () => (
-    <div className="flex h-full flex-col justify-between">
+    <div className="flex h-full flex-col justify-between overflow-y-auto">
       <div>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <Logo to="/" />
+          <Logo to="/dashboard" />
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
@@ -98,17 +113,37 @@ export default function DashboardLayout({ title, subtitle, children }) {
       </div>
 
       <div className="m-3 rounded-2xl border border-emerald-100 bg-agri-secondary/50 p-4">
-        <p className="text-xs font-bold text-agri-primary">Phase 1 Foundation</p>
-        <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-          UI shell, Express API, and MongoDB health check are live. Authentication &amp; Farm CRUD arrive next in Phase 2.
-        </p>
-        <Link
-          to="/login"
-          className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-agri-primary shadow-sm transition hover:bg-emerald-50"
-        >
-          <FiLogIn className="h-3.5 w-3.5" />
-          Farmer Login UI
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-agri-primary text-white">
+            <FiUser className="h-4 w-4" />
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-xs font-bold text-slate-900">
+              {user?.name || 'Farmer Account'}
+            </p>
+            <p className="truncate text-[11px] text-slate-600">
+              {user?.village ? `${user.village}, ${user.district}` : user?.email}
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-3 flex gap-2">
+          <Link
+            to="/profile"
+            className="inline-flex flex-1 items-center justify-center rounded-xl bg-white px-2.5 py-2 text-xs font-semibold text-agri-primary shadow-xs transition hover:bg-emerald-50"
+          >
+            Profile
+          </Link>
+          <button
+            type="button"
+            disabled={loggingOut}
+            onClick={handleLogout}
+            className="inline-flex flex-1 items-center justify-center gap-1 rounded-xl border border-rose-200 bg-white px-2.5 py-2 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
+          >
+            <FiLogOut className="h-3.5 w-3.5" />
+            {loggingOut ? '...' : 'Logout'}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -161,7 +196,7 @@ export default function DashboardLayout({ title, subtitle, children }) {
                 type="button"
                 onClick={checkBackendHealth}
                 title="Refresh API & MongoDB health check"
-                className={`hidden items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold sm:inline-flex ${
+                className={`hidden items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold md:inline-flex ${
                   health.status === 'online'
                     ? 'border-emerald-200 bg-emerald-50 text-agri-primary'
                     : health.status === 'checking'
@@ -182,6 +217,17 @@ export default function DashboardLayout({ title, subtitle, children }) {
               </button>
 
               <LanguageSwitch onChange={setLang} />
+
+              <button
+                type="button"
+                disabled={loggingOut}
+                onClick={handleLogout}
+                title="Sign out"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600"
+              >
+                <FiLogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">{loggingOut ? 'Signing out...' : 'Logout'}</span>
+              </button>
             </div>
           </div>
         </header>
@@ -193,7 +239,13 @@ export default function DashboardLayout({ title, subtitle, children }) {
 
       {/* Mobile Bottom Navigation */}
       <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-around border-t border-slate-200 bg-white py-2 lg:hidden">
-        {SIDEBAR_NAV_ITEMS.slice(0, 5).map((item) => {
+        {[
+          SIDEBAR_NAV_ITEMS[0],
+          SIDEBAR_NAV_ITEMS[1],
+          SIDEBAR_NAV_ITEMS[2],
+          SIDEBAR_NAV_ITEMS[5],
+          SIDEBAR_NAV_ITEMS[10],
+        ].map((item) => {
           const Icon = item.icon;
           return (
             <NavLink
@@ -206,7 +258,7 @@ export default function DashboardLayout({ title, subtitle, children }) {
               }
             >
               <Icon className="h-4 w-4" />
-              <span className="truncate max-w-[60px]">{item.label.split(' ')[0]}</span>
+              <span className="max-w-[60px] truncate">{item.label.split(' ')[0]}</span>
             </NavLink>
           );
         })}

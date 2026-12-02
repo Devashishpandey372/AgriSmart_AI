@@ -1,0 +1,6 @@
+# Python virtualenvs & caches
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env

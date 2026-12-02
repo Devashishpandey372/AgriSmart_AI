@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { FiAlertCircle, FiEye, FiEyeOff, FiInfo, FiLock, FiMail } from 'react-icons/fi';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { FiAlertCircle, FiEye, FiEyeOff, FiLock, FiMail } from 'react-icons/fi';
 import PublicNavbar from '../components/layout/PublicNavbar';
+import { useAuth } from '../context/AuthContext';
+import { getApiErrorMessage, getApiFieldErrors } from '../services/api';
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({
@@ -11,24 +13,30 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showForgotHelp, setShowForgotHelp] = useState(false);
   const [errors, setErrors] = useState({});
-  const [phaseNotice, setPhaseNotice] = useState('');
+  const [serverError, setServerError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const redirectPath = location.state?.from?.pathname || '/dashboard';
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: '' }));
-    setPhaseNotice('');
+    setServerError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nextErrors = {};
 
     if (!formData.identifier.trim()) {
       nextErrors.identifier = 'Please enter your email address or mobile number.';
     }
-    if (!formData.password || formData.password.length < 6) {
-      nextErrors.password = 'Password must be at least 6 characters.';
+    if (!formData.password) {
+      nextErrors.password = 'Password is required.';
     }
 
     if (Object.keys(nextErrors).length > 0) {
@@ -36,9 +44,23 @@ export default function LoginPage() {
       return;
     }
 
-    setPhaseNotice(
-      'Form validation passed. Live authentication (POST /api/auth/login with bcrypt & JWT) will be connected in Phase 2.'
-    );
+    setSubmitting(true);
+    setServerError('');
+    try {
+      await login({
+        identifier: formData.identifier.trim(),
+        password: formData.password,
+      });
+      navigate(redirectPath, { replace: true });
+    } catch (error) {
+      setServerError(getApiErrorMessage(error, 'Sign in failed. Please check your credentials.'));
+      const apiFieldErrors = getApiFieldErrors(error);
+      if (Object.keys(apiFieldErrors).length > 0) {
+        setErrors((prev) => ({ ...prev, ...apiFieldErrors }));
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -59,13 +81,10 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {phaseNotice && (
-            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-200 bg-agri-accentSoft/70 p-3.5 text-xs text-amber-900">
-              <FiInfo className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-              <div>
-                <p className="font-bold">Phase 1 UI Ready</p>
-                <p className="mt-0.5 leading-relaxed">{phaseNotice}</p>
-              </div>
+          {serverError && (
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-700">
+              <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{serverError}</span>
             </div>
           )}
 
@@ -143,13 +162,14 @@ export default function LoginPage() {
 
             {showForgotHelp && (
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
-                Password recovery requires an email/SMS provider configured in backend environment
-                variables. This secure reset flow is planned for Phase 2+.
+                Self-service password reset requires configuring an SMTP email service in backend
+                environment variables. Please contact your system administrator if you need help
+                recovering access.
               </div>
             )}
 
-            <button type="submit" className="agri-btn-primary w-full py-3">
-              Sign In
+            <button type="submit" disabled={submitting} className="agri-btn-primary w-full py-3">
+              {submitting ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
 

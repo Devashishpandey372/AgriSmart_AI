@@ -8,13 +8,36 @@ export function notFoundHandler(req, res, _next) {
 }
 
 export function errorHandler(err, _req, res, _next) {
-  const statusCode = err.statusCode || 500;
+  let statusCode = err.statusCode || 500;
+  let message = err.message || 'Internal server error';
+  let errors = err.errors || undefined;
+
+  if (err.name === 'CastError') {
+    statusCode = 400;
+    message = `Invalid ${err.path}: ${err.value}`;
+  } else if (err.code === 11000) {
+    statusCode = 409;
+    const field = Object.keys(err.keyValue || {})[0] || 'field';
+    message = `An account with this ${field} already exists.`;
+  } else if (err.name === 'ValidationError') {
+    statusCode = 400;
+    errors = {};
+    for (const [field, valErr] of Object.entries(err.errors)) {
+      errors[field] = valErr.message;
+    }
+    message = Object.values(errors)[0] || 'Validation failed';
+  }
+
   const response = {
     success: false,
-    message: err.message || 'Internal server error',
+    message,
   };
 
-  if (env.nodeEnv === 'development' && err.stack) {
+  if (errors) {
+    response.errors = errors;
+  }
+
+  if (env.nodeEnv === 'development' && err.stack && statusCode >= 500) {
     response.stack = err.stack;
   }
 

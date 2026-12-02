@@ -1,34 +1,26 @@
 # AgriSmart AI — Development Progress Tracker
 
-## Current Status: Phase 1 (Completed & Verified; Ready for Phase 2)
+## Current Status: Phase 3 (Completed & Verified; Ready for Phase 4)
 
 ### Phase 1: Project Setup and UI
-- [x] Create `frontend/` and `backend/` directory structure
-- [x] Configure Node.js + Express server with Helmet, CORS, rate limiting, and error handling
-- [x] Configure MongoDB connection via Mongoose and `/api/health` endpoint
-- [x] Configure React + Vite + Tailwind CSS + React Router + Axios + Recharts + React Icons
-- [x] Build responsive `PublicNavbar` and `DashboardLayout` (desktop sidebar + mobile drawer/bottom nav)
-- [x] Build Landing Page, Farmer Login UI, Farmer Registration UI, and Dashboard UI with live `/api/health` check and honest empty states
-- [x] Create `README.md`, `API_DOCUMENTATION.md`, and `DEVELOPMENT_PROGRESS.md`
-- [x] Install npm dependencies, build frontend (`vite build`), start servers, and verify live MongoDB + frontend-to-backend `/api/health` proxy connectivity (manual browser check recommended on `http://localhost:5173`)
+- [x] `frontend/` and `backend/` scaffold, Express + MongoDB `/api/health`, Tailwind UI shell, Landing, Login/Register UI, Dashboard, and docs.
+
+### Phase 2: Authentication and Farm Management
+- [x] `User` and `Farm` Mongoose models, bcryptjs + JWT `httpOnly` cookie auth (`/api/auth/*`), Profile (`/api/users/profile`), Farm CRUD (`/api/farms/*`) with ownership checks, and live Dashboard farm stats.
+
+### Phase 3: Soil Analysis and ML Crop Recommendation
+- [x] Downloaded public 8-column `Crop_recommendation.csv` (2,200 rows, 22 crops, 0 missing values) into `ml-service/datasets/`
+- [x] Built EDA, leak-free Scikit-learn pipeline preprocessing, and 5-model cross-validation training script (`ml-service/training/train_crop_model.py`)
+- [x] Compared Logistic Regression, Decision Tree, Random Forest, KNN, and SVM; selected **Random Forest** (`crop-random-forest-v1.0.0`, 5-fold CV F1-Macro `0.9937`, Test Accuracy `0.9955`) and exported Joblib + metadata + plots
+- [x] Built Python FastAPI microservice (`ml-service/main.py`, `routers/crop_router.py`, `services/crop_service.py`) with `/health`, `/model-info`, `/predict-crop`, and Swagger docs
+- [x] Created `SoilRecord` and `CropPrediction` Mongoose models and Express endpoints (`/api/soil/*`, `/api/crop/*`) with Axios ML integration and graceful `503` handling
+- [x] Built `SoilAnalysisPage`, `CropRecommendationPage`, `CropHistoryPage`, reusable `SoilParameterForm` & `CropArtwork`, and integrated live crop prediction into `DashboardPage`
+- [x] Verified Python `unittest` suite (4/4), offline ML `503` handling, online FastAPI + Node + MongoDB integration, cross-user data isolation (`403`), and `vite build`
+- [x] Created `DATASET_DOCUMENTATION.md` & `ML_MODEL_REPORT.md` and updated `README.md`, `API_DOCUMENTATION.md`, and `DEVELOPMENT_PROGRESS.md`
 
 ---
 
 ### Upcoming Phases
-
-#### Phase 2: Authentication and Farm Management
-- [ ] Mongoose `User` and `Farm` models
-- [ ] `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` (bcrypt + JWT)
-- [ ] Protected routes & ownership-based authorization
-- [ ] Farmer Profile page
-- [ ] Farm CRUD (`GET/POST /api/farms`, `GET/PUT/DELETE /api/farms/:id`)
-
-#### Phase 3: Soil Analysis and ML Crop Recommendation
-- [ ] Mongoose `SoilRecord` and `CropPrediction` models
-- [ ] `POST /api/soil`, `GET /api/soil/:farmId`, `GET /api/soil/record/:id`
-- [ ] Python FastAPI ML service (`ml-service/`)
-- [ ] Crop dataset EDA, model comparison (Logistic Regression, Decision Tree, Random Forest, KNN, SVM), Joblib export
-- [ ] `POST /api/crop/recommend` & `GET /api/crop/history/:farmId`
 
 #### Phase 4: Weather, Fertilizer, and Irrigation Advisory
 - [ ] Weather API integration & `WeatherRecord` model (`GET /api/weather/:farmId`)

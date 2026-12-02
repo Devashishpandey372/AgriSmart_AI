@@ -5,16 +5,16 @@ AgriSmart AI is a full-stack B.Tech Computer Science Engineering project built w
 ## System Architecture
 
 ```text
-React + Vite Frontend (Tailwind CSS, Recharts, Axios)
+React + Vite Frontend (Tailwind CSS, Recharts, Axios withCredentials)
         │
-        ▼  REST API (/api/*)
-Node.js + Express Backend (Mongoose, JWT, bcrypt, Multer)
+        ▼  REST API (/api/*) + httpOnly JWT Cookie
+Node.js + Express Backend (Mongoose, JWT, bcryptjs, express-validator, Axios)
         ├──► MongoDB Database (agrismart_ai)
-        └──► Python FastAPI ML Service (Phase 3+)
-                 ├── Crop Recommendation (Scikit-learn + Joblib)
-                 ├── Disease Detection (TensorFlow/Keras MobileNetV2)
-                 └── Yield Prediction (Regression + XGBoost)
+        └──► Python FastAPI ML Microservice (http://127.0.0.1:8000)
+                 └── Crop Recommendation (Scikit-learn Pipeline + Joblib)
 ```
+
+> The React frontend never talks directly to the Python ML service. All ML requests pass through Node.js/Express, which validates JWT authentication, verifies farm ownership, logs records in MongoDB, and handles ML downtime gracefully (`503`).
 
 ## Project Structure
 
@@ -22,24 +22,41 @@ Node.js + Express Backend (Mongoose, JWT, bcrypt, Multer)
 AgriSmart_AI/
 ├── frontend/                  # React + Vite + Tailwind CSS client
 │   ├── src/
-│   │   ├── components/        # Reusable UI and layout components
-│   │   ├── constants/         # Navigation and module metadata
-│   │   ├── pages/             # Landing, Login, Register, Dashboard, Module views
+│   │   ├── components/
+│   │   │   ├── auth/          # ProtectedRoute, PublicOnlyRoute
+│   │   │   ├── common/        # ConfirmModal, EmptyState, LanguageSwitch, Logo, StatCard
+│   │   │   ├── crops/         # CropArtwork
+│   │   │   ├── farms/         # FarmForm
+│   │   │   ├── layout/        # PublicNavbar, DashboardLayout
+│   │   │   └── soil/          # SoilParameterForm
+│   │   ├── constants/         # Navigation, Indian states, soil options, crop metadata
+│   │   ├── context/           # AuthContext
+│   │   ├── pages/             # Landing, Login, Register, Dashboard, Profile, Farms, Soil, CropRecommendation, CropHistory
 │   │   └── services/          # Axios API client
-│   ├── .env.example
 │   └── package.json
 ├── backend/                   # Node.js + Express + MongoDB API server
 │   ├── src/
-│   │   ├── config/            # Environment and MongoDB connection helpers
-│   │   ├── middleware/        # Error handling middleware
-│   │   ├── routes/            # REST route definitions
-│   │   ├── app.js             # Express app with Helmet, CORS, rate limiting
-│   │   └── server.js          # Server entry point
-│   ├── .env.example
+│   │   ├── config/            # env.js, db.js
+│   │   ├── controllers/       # authController, userController, farmController, soilController, cropController
+│   │   ├── middleware/        # authMiddleware, validateRequest, errorHandler
+│   │   ├── models/            # User, Farm, SoilRecord, CropPrediction
+│   │   ├── routes/            # healthRoutes, authRoutes, userRoutes, farmRoutes, soilRoutes, cropRoutes
+│   │   ├── services/          # authService, userService, farmService, soilService, mlClientService, cropService
+│   │   └── utils/             # AppError, token.js
 │   └── package.json
-├── ml-service/                # Python FastAPI ML microservice (added in Phase 3)
-├── API_DOCUMENTATION.md       # Living REST API reference
-├── DEVELOPMENT_PROGRESS.md    # Phase-by-phase progress tracker
+├── ml-service/                # Python FastAPI ML microservice (Phase 3+)
+│   ├── datasets/              # Crop_recommendation.csv
+│   ├── models/                # Joblib pipeline, metadata JSON, comparison report, EDA/evaluation PNGs
+│   ├── routers/               # crop_router.py (/health, /model-info, /predict-crop)
+│   ├── services/              # crop_service.py
+│   ├── tests/                 # test_crop_ml.py
+│   ├── training/              # train_crop_model.py
+│   ├── main.py
+│   └── requirements.txt
+├── API_DOCUMENTATION.md
+├── DATASET_DOCUMENTATION.md
+├── DEVELOPMENT_PROGRESS.md
+├── ML_MODEL_REPORT.md
 └── README.md
 ```
 
@@ -47,14 +64,12 @@ AgriSmart_AI/
 
 - **Node.js** v18+ (tested with v22.19.0)
 - **npm** v9+
-- **MongoDB** Community Server running locally on `127.0.0.1:27017` (or MongoDB Atlas URI)
-- **Python** 3.10+ (needed starting Phase 3 for the FastAPI ML service)
+- **MongoDB** Community Server running locally on `127.0.0.1:27017`
+- **Python** 3.10+ (tested with 3.10.6)
 
-## Local Setup (Phase 1)
+## Local Setup & Running All 3 Services Separately
 
-### 1. Configure Environment Variables
-
-Copy the example environment files if they do not exist:
+### 1. Environment Variables
 
 - **Backend (`backend/.env`):**
   ```env
@@ -62,11 +77,11 @@ Copy the example environment files if they do not exist:
   NODE_ENV=development
   MONGO_URI=mongodb://127.0.0.1:27017/agrismart_ai
   CLIENT_URL=http://localhost:5173
-  JWT_SECRET=replace_with_a_secure_random_secret
+  JWT_SECRET=replace_with_a_secure_random_secret_in_production
   JWT_EXPIRES_IN=7d
+  COOKIE_NAME=agrismart_token
   ML_SERVICE_URL=http://127.0.0.1:8000
   ```
-
 - **Frontend (`frontend/.env`):**
   ```env
   VITE_API_BASE_URL=/api
@@ -75,30 +90,47 @@ Copy the example environment files if they do not exist:
 ### 2. Install Dependencies
 
 ```bash
-# Backend
+# Terminal 1 — Backend
 cd backend
 npm install
 
-# Frontend
-cd ../frontend
+# Terminal 2 — Frontend
+cd frontend
 npm install
+
+# Terminal 3 — Python ML Service
+cd ml-service
+pip install -r requirements.txt
 ```
 
-### 3. Run the Application
-
-Open two terminals:
+### 3. Train the Crop Recommendation ML Model (First Time / Retraining)
 
 ```bash
-# Terminal 1 — Backend API (http://localhost:5000)
+cd ml-service
+python training/train_crop_model.py
+```
+
+This generates `ml-service/models/crop_recommendation_pipeline.joblib`, `crop_model_metadata.json`, `model_comparison_report.json`, and EDA/evaluation plots inside `ml-service/models/reports/`.
+
+### 4. Start the 3 Services in Separate Terminals
+
+```bash
+# Terminal 1 — Python FastAPI ML Service (http://127.0.0.1:8000, Swagger at /docs)
+cd ml-service
+python -m uvicorn main:app --host 127.0.0.1 --port 8000
+
+# Terminal 2 — Node.js Express Backend (http://localhost:5000)
 cd backend
 npm run dev
 
-# Terminal 2 — Frontend Client (http://localhost:5173)
+# Terminal 3 — React + Vite Frontend (http://localhost:5173)
 cd frontend
 npm run dev
 ```
 
-### 4. Verify Phase 1
+### 5. Run Automated ML Unit Tests
 
-- Visit `http://localhost:5000/api/health` to confirm Express and MongoDB connectivity.
-- Visit `http://localhost:5173` for the Landing Page, `/login`, `/register`, and `/dashboard`.
+```bash
+cd ml-service
+python -m unittest discover -s tests -v
+```

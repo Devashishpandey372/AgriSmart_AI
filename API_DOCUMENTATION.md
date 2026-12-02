@@ -1,74 +1,76 @@
 # AgriSmart AI — API Documentation
 
-Base URL (Local Development): `http://localhost:5000`
+## 1. Node.js / Express Backend (`http://localhost:5000`)
+
+Authentication uses an `httpOnly` JWT cookie (`agrismart_token`) set on registration/login (`withCredentials: true` on Axios), with optional `Authorization: Bearer <token>` header support.
+
+### Health
+- `GET /` — API metadata
+- `GET /api/health` — Backend uptime and live MongoDB connection state (`readyState`)
+
+### Authentication (`/api/auth`)
+- `POST /api/auth/register` — Register farmer (`name, email, phone, password, confirmPassword, language, village, district, state, pinCode`), bcrypt hash (`12` rounds), sets JWT cookie.
+- `POST /api/auth/login` — Login via `identifier` (email or 10-digit mobile) + `password`, sets JWT cookie.
+- `POST /api/auth/logout` — Clears auth cookie.
+- `GET /api/auth/me` *(Protected)* — Returns authenticated farmer object.
+
+### Farmer Profile (`/api/users`) *(Protected)*
+- `GET /api/users/profile` — Returns authenticated farmer profile.
+- `PUT /api/users/profile` — Updates `name`, `phone`, `language`, `village`, `district`, `state`, `pinCode`.
+
+### Farm Management (`/api/farms`) *(Protected, Owner-Verified)*
+- `GET /api/farms` — Lists authenticated farmer's farms and area summary (`totalFarms`, `totalAreaAcres`, `totalAreaHectares`, `locations`).
+- `POST /api/farms` — Creates farm assigned to `req.user._id`.
+- `GET /api/farms/:id` — Returns owned farm (`403` if owned by another user).
+- `PUT /api/farms/:id` — Updates owned farm (`403` if owned by another user).
+- `DELETE /api/farms/:id` — Deletes owned farm (`403` if owned by another user).
+
+### Soil Analysis (`/api/soil`) *(Protected, Farm Ownership Verified)*
+- `GET /api/soil` — Lists recent soil records across all farms owned by the user.
+- `POST /api/soil`
+  - **Body:** `{ "farmId": "...", "nitrogen": 90, "phosphorus": 42, "potassium": 43, "temperature": 25, "humidity": 80, "ph": 6.5, "rainfall": 220 }`
+  - **Response (`201 Created`):** `{ success: true, soilRecord, farm, analysis }` (`403` if `farmId` belongs to another user).
+- `GET /api/soil/record/:id` — Returns single owned soil record and pH classification summary.
+- `GET /api/soil/:farmId` — Lists soil records for an owned farm.
+
+### ML Crop Recommendation (`/api/crop`) *(Protected, Farm Ownership Verified)*
+- `GET /api/crop/model-info` — Proxies active model metadata and 5-model comparison metrics from FastAPI.
+- `POST /api/crop/recommend`
+  - **Body:** `{ "farmId": "...", "soilRecordId": "..." }` **or** `{ "farmId": "...", "nitrogen": 90, "phosphorus": 42, "potassium": 43, "temperature": 25, "humidity": 80, "ph": 6.5, "rainfall": 220 }`
+  - **Behavior:** Verifies JWT and farm ownership, ensures a saved `SoilRecord`, forwards soil parameters to FastAPI `POST /predict-crop`, saves `CropPrediction` in MongoDB, and returns `{ success: true, prediction, soilRecord, farm }`.
+  - **Error (`503 Service Unavailable`):** Returned gracefully if FastAPI is offline or model artifacts are missing (never returns fake predictions).
+- `GET /api/crop/history` — Returns all `CropPrediction` records owned by the authenticated farmer (populated with farm & soil details).
+- `GET /api/crop/history/:farmId` — Returns prediction history for an owned farm (`403` if owned by another user).
 
 ---
 
-## Implemented Endpoints (Phase 1)
+## 2. Python FastAPI ML Microservice (`http://127.0.0.1:8000`)
 
-### 1. API Root
-- **Method & Path:** `GET /`
-- **Description:** Returns basic API metadata and the health check path.
-- **Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "name": "AgriSmart AI API",
-    "version": "1.0.0-phase1",
-    "healthEndpoint": "/api/health"
-  }
-  ```
+Interactive Swagger UI available at `http://127.0.0.1:8000/docs`.
 
-### 2. Health & Database Connectivity Check
-- **Method & Path:** `GET /api/health`
-- **Description:** Reports backend server uptime and live MongoDB connection state (`mongoose.connection.readyState`). Returns `200` when connected and `503` if MongoDB is disconnected.
-- **Response (`200 OK`):**
-  ```json
-  {
-    "success": true,
-    "service": "agrismart-ai-backend",
-    "phase": 1,
-    "uptimeSeconds": 12,
-    "timestamp": "2026-12-02T17:10:00.000Z",
-    "database": {
-      "state": "connected",
-      "readyState": 1,
-      "host": "127.0.0.1",
-      "name": "agrismart_ai"
+- `GET /health` — Reports `{ success, service, modelLoaded, modelVersion }`.
+- `GET /model-info` — Returns selected model metadata, feature order, classes, CV/test metrics, and 5-model comparison table (`503` if model artifacts unavailable).
+- `POST /predict-crop`
+  - **Body:** `{ "N": 90, "P": 42, "K": 43, "temperature": 25, "humidity": 70, "ph": 6.5, "rainfall": 120 }`
+  - **Response (`200 OK`):**
+    ```json
+    {
+      "success": true,
+      "recommendedCrop": "rice",
+      "confidence": 0.84,
+      "alternatives": [
+        { "crop": "jute", "confidence": 0.14 },
+        { "crop": "papaya", "confidence": 0.01 }
+      ],
+      "modelVersion": "crop-random-forest-v1.0.0"
     }
-  }
-  ```
+    ```
+  - **Validation:** Returns `422 Unprocessable Entity` for out-of-range agricultural inputs.
 
 ---
 
-## Planned Endpoints (Upcoming Phases)
+## 3. Planned Endpoints (Upcoming Phases)
 
-### Phase 2 — Authentication & Farms
-- `POST /api/auth/register` — Register a farmer account (bcrypt password hashing)
-- `POST /api/auth/login` — Authenticate farmer and issue JWT
-- `GET /api/auth/me` — Fetch authenticated farmer profile
-- `GET /api/farms` — List farms owned by the authenticated farmer
-- `POST /api/farms` — Create a farm record
-- `GET /api/farms/:id` — Get a specific farm (owner-verified)
-- `PUT /api/farms/:id` — Update a farm (owner-verified)
-- `DELETE /api/farms/:id` — Delete a farm (owner-verified)
-
-### Phase 3 — Soil & Crop Recommendation
-- `POST /api/soil` — Save soil parameters for a farm
-- `GET /api/soil/:farmId` — Get soil records for a farm
-- `GET /api/soil/record/:id` — Get a single soil record
-- `POST /api/crop/recommend` — Run ML crop recommendation via FastAPI and save result
-- `GET /api/crop/history/:farmId` — Get crop recommendation history for a farm
-
-### Phase 4 — Weather Advisory
-- `GET /api/weather/:farmId` — Fetch weather & advisory messages for a farm's location
-
-### Phase 5 — Disease Detection & Yield Prediction
-- `POST /api/disease/predict` — Upload leaf image for MobileNetV2 disease screening
-- `GET /api/disease/history/:farmId` — Get disease screening history
-- `POST /api/yield/predict` — Predict crop yield via FastAPI regression model
-- `GET /api/yield/history/:farmId` — Get yield prediction history
-
-### Phase 6 — AI Chatbot
-- `POST /api/chat` — Send message to AgriSmart Assistant
-- `GET /api/chat/history` — Retrieve user's chat history
+- **Phase 4:** `GET /api/weather/:farmId`, Fertilizer & Irrigation advisory endpoints
+- **Phase 5:** `POST /api/disease/predict`, `GET /api/disease/history/:farmId`, `POST /api/yield/predict`, `GET /api/yield/history/:farmId`
+- **Phase 6:** `POST /api/chat`, `GET /api/chat/history`
