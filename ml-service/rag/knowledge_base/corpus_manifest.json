@@ -1,0 +1,466 @@
+{
+  "manifest_version": "1.0",
+  "last_verified": "2026-12-03T10:12:00+00:00",
+  "verification_policy": "Only sources verified live via HTTP with explicit non-commercial/open-access reuse permission are marked verified_ingestable. Sources lacking explicit redistribution terms or carrying All Rights Reserved notices are restricted to verified_link_only.",
+  "sources": [
+    {
+      "source_id": "fao_irrigation_paper56_ch8",
+      "title": "Chapter 8 - ETc under soil water stress conditions (FAO Irrigation and Drainage Paper 56)",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "source_url": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+      "document_type": "html",
+      "language": "en",
+      "publication_date": "1998",
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "non_commercial_research_permitted",
+      "reuse_permission": "permitted_non_commercial_with_attribution",
+      "categories": [
+        "irrigation",
+        "soil_health",
+        "weather_and_climate"
+      ],
+      "crop_tags": [
+        "general",
+        "cereals",
+        "vegetables"
+      ],
+      "region": "Global / Applicable to Indian Agro-Climates",
+      "verification_status": "verified_ingestable",
+      "notes": "HTTP 200 (43,990 extractable HTML characters). FAO Terms & Conditions (https://www.fao.org/contact-us/terms/en/) permit research, teaching, and non-commercial use with attribution."
+    },
+    {
+      "source_id": "fao_irrigation_paper56_toc",
+      "title": "Crop evapotranspiration - Guidelines for computing crop water requirements (FAO Irrigation and Drainage Paper 56)",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "source_url": "https://www.fao.org/4/x0490e/x0490e00.htm",
+      "document_type": "html",
+      "language": "en",
+      "publication_date": "1998",
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "non_commercial_research_permitted",
+      "reuse_permission": "permitted_non_commercial_with_attribution",
+      "categories": [
+        "irrigation",
+        "weather_and_climate",
+        "crop_production"
+      ],
+      "crop_tags": [
+        "general"
+      ],
+      "region": "Global",
+      "verification_status": "verified_ingestable",
+      "notes": "Resolved from /3/x0490e/x0490e00.htm to HTTP 200 (8,102 chars). Chapter index covers ET0, Kc crop coefficients, soil water balance, and irrigation scheduling."
+    },
+    {
+      "source_id": "fao_ipm_overview",
+      "title": "Integrated Pest Management (IPM) — Pest and Pesticide Management",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "source_url": "https://www.fao.org/pest-and-pesticide-management/ipm/integrated-pest-management/en/",
+      "document_type": "html",
+      "language": "en",
+      "publication_date": null,
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "non_commercial_research_permitted",
+      "reuse_permission": "permitted_non_commercial_with_attribution",
+      "categories": [
+        "pest_management",
+        "disease_management",
+        "general_agriculture"
+      ],
+      "crop_tags": [
+        "general"
+      ],
+      "region": "Global",
+      "verification_status": "verified_ingestable",
+      "notes": "HTTP 200 (4,486 extractable HTML characters) under FAO Terms & Conditions."
+    },
+    {
+      "source_id": "fao_ipm_field_guide_ca8334en",
+      "title": "Field Guide for IPM Training (Participatory Ecological Guide)",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "source_url": "https://openknowledge.fao.org/server/api/core/bitstreams/8b9c6306-ebca-4814-8e99-4b032b62d076/content",
+      "document_type": "pdf",
+      "language": "en",
+      "publication_date": "2000",
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "fao_open_access_terms",
+      "reuse_permission": "permitted_non_commercial_with_attribution",
+      "categories": [
+        "pest_management",
+        "crop_production",
+        "soil_health"
+      ],
+      "crop_tags": [
+        "rice",
+        "vegetables"
+      ],
+      "region": "Asia",
+      "verification_status": "verified_ingestable",
+      "notes": "Resolved from https://www.fao.org/3/ca8334en/ca8334en.pdf (HTTP 200, 40 pages, 4,188 text chars sampled via pypdf)."
+    },
+    {
+      "source_id": "fao_save_grow_pushpull_i5304e",
+      "title": "Save and Grow Farming Systems Fact Sheet - 1: Push-pull Fights Pests, Boosts Milk Production",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "source_url": "https://openknowledge.fao.org/server/api/core/bitstreams/ade4ebb2-fb42-4b8f-82dd-dc2d5921b64f/content",
+      "document_type": "pdf",
+      "language": "en",
+      "publication_date": "2015",
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "fao_open_access_terms",
+      "reuse_permission": "permitted_non_commercial_with_attribution",
+      "categories": [
+        "pest_management",
+        "crop_production"
+      ],
+      "crop_tags": [
+        "maize"
+      ],
+      "region": "Global",
+      "verification_status": "verified_ingestable",
+      "notes": "Resolved from https://www.fao.org/3/a-i5304e.pdf (HTTP 200, 2 pages, 8,027 text chars extracted via pypdf)."
+    },
+    {
+      "source_id": "fao_openknowledge_repository",
+      "title": "FAO Knowledge Repository (Home)",
+      "publisher": "Food and Agriculture Organization of the United Nations (FAO)",
+      "source_url": "https://openknowledge.fao.org/",
+      "document_type": "repository_portal",
+      "language": "en",
+      "publication_date": null,
+      "accessibility": "accessible",
+      "text_extraction": "not_applicable",
+      "license_status": "fao_open_access_policy",
+      "reuse_permission": "varies_by_item_see_record",
+      "categories": [
+        "general_agriculture",
+        "soil_health",
+        "irrigation",
+        "pest_management"
+      ],
+      "crop_tags": [
+        "general"
+      ],
+      "region": "Global",
+      "verification_status": "verified_link_only",
+      "notes": "Portal homepage HTTP 200; DSpace search REST API returned HTTP 403 for automated queries. Individual PDFs should be verified individually."
+    },
+    {
+      "source_id": "icar_main_portal_en",
+      "title": "Indian Council of Agricultural Research (ICAR) Official Portal — English",
+      "publisher": "Indian Council of Agricultural Research (ICAR)",
+      "source_url": "https://icar.org.in/",
+      "document_type": "html",
+      "language": "en",
+      "publication_date": null,
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "unclear",
+      "reuse_permission": "direct_linking_permitted_republication_not_confirmed",
+      "categories": [
+        "general_agriculture",
+        "crop_production"
+      ],
+      "crop_tags": [
+        "general"
+      ],
+      "region": "India",
+      "verification_status": "verified_link_only",
+      "notes": "Copyright Policy (https://icar.org.in/en/copyright-policy) explicitly covers hyperlinking rules without granting bulk republication/RAG ingestion rights."
+    },
+    {
+      "source_id": "icar_main_portal_hi",
+      "title": "Indian Council of Agricultural Research (ICAR) Official Portal — Hindi (हिन्दी)",
+      "publisher": "Indian Council of Agricultural Research (ICAR)",
+      "source_url": "https://icar.org.in/hi",
+      "document_type": "html",
+      "language": "hi",
+      "publication_date": null,
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "unclear",
+      "reuse_permission": "direct_linking_permitted_republication_not_confirmed",
+      "categories": [
+        "general_agriculture",
+        "soil_health",
+        "crop_production"
+      ],
+      "crop_tags": [
+        "general"
+      ],
+      "region": "India",
+      "verification_status": "verified_link_only",
+      "notes": "HTTP 200 Hindi portal covering KVK training & soil health outreach; ingestion withheld until explicit reuse terms are confirmed."
+    },
+    {
+      "source_id": "icar_crri_rice_agro_advisory",
+      "title": "Agro-Advisory Service on Rice (ICAR-Central Rice Research Institute, Cuttack)",
+      "publisher": "ICAR-Central Rice Research Institute (CRRI / NRRI), Cuttack",
+      "source_url": "https://icar-crri.in/agro-advisory-on-rice/",
+      "document_type": "html_with_pdfs",
+      "language": "en",
+      "publication_date": "2026-11",
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "unclear",
+      "reuse_permission": "not_confirmed",
+      "categories": [
+        "crop_production",
+        "pest_management",
+        "disease_management",
+        "fertilizer_management"
+      ],
+      "crop_tags": [
+        "rice"
+      ],
+      "region": "India (Eastern / Odisha focus)",
+      "verification_status": "verified_link_only",
+      "notes": "HTML (23,543 chars) and Nov 2026 fortnightly PDF (AAS_November_2026_II_English.pdf, 2 pages, 5,326 chars) extracted cleanly via pypdf; kept link-only pending explicit reuse license."
+    },
+    {
+      "source_id": "icar_iirr_vision_2050",
+      "title": "ICAR-IIRR Vision 2050 (Rice Research, Hyderabad)",
+      "publisher": "ICAR-Indian Institute of Rice Research (IIRR), Hyderabad",
+      "source_url": "https://icar-iirr.org/IIRRVision2050.pdf",
+      "document_type": "pdf",
+      "language": "en",
+      "publication_date": "2015-07",
+      "accessibility": "accessible",
+      "text_extraction": "partial_graphic_pages",
+      "license_status": "unclear",
+      "reuse_permission": "not_confirmed",
+      "categories": [
+        "crop_production",
+        "general_agriculture"
+      ],
+      "crop_tags": [
+        "rice"
+      ],
+      "region": "India",
+      "verification_status": "verified_link_only",
+      "notes": "HTTP 200 (42 pages); initial pages contain sparse embedded text (144 chars) and lacks an explicit open license statement."
+    },
+    {
+      "source_id": "icar_cpri_potato_gap_tb108",
+      "title": "Good Agricultural Practices (GAP) for Production of Potato Crop (Technical Bulletin No. 108)",
+      "publisher": "ICAR-Central Potato Research Institute (CPRI), Shimla",
+      "source_url": "https://icarcpri.res.in/WriteReadData/LINKS/GAP_Technical_Bulletin_108cf4149c3-240b-4452-9c1c-545d02c79e7f.pdf",
+      "document_type": "pdf",
+      "language": "en",
+      "publication_date": "2020-01",
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "unclear",
+      "reuse_permission": "not_confirmed",
+      "categories": [
+        "crop_production",
+        "soil_health",
+        "fertilizer_management",
+        "irrigation"
+      ],
+      "crop_tags": [
+        "potato"
+      ],
+      "region": "India",
+      "verification_status": "verified_link_only",
+      "notes": "HTTP 200 (217 pages, ISBN 9789353962197, 1,358 text chars sampled cleanly); kept link-only because PDF lacks an open redistribution license."
+    },
+    {
+      "source_id": "icar_cpri_potato_disease_pest",
+      "title": "Model Training Course on Disease and Pest Management in Potato",
+      "publisher": "ICAR-Central Potato Research Institute (CPRI), Shimla",
+      "source_url": "https://icarcpri.res.in/WriteReadData/LINKS/Training_DiseasePestManagement26d933ee-6f0b-49ba-b5d5-f6bc5c58cd9ceb8e3ee7-af1e-497d-ba36-a5ca08fce89c.pdf",
+      "document_type": "pdf",
+      "language": "en",
+      "publication_date": "2016-12",
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "all_rights_reserved",
+      "reuse_permission": "prohibited_without_author_permission",
+      "categories": [
+        "disease_management",
+        "pest_management"
+      ],
+      "crop_tags": [
+        "potato"
+      ],
+      "region": "India",
+      "verification_status": "verified_link_only",
+      "notes": "PDF page 2 explicitly reads 'Copyright © Authors. All rights reserved. No part of this training manual may be reproduced without the permission of the Authors.' Must NOT be ingested."
+    },
+    {
+      "source_id": "icar_iivr_technical_bulletins",
+      "title": "Technical Bulletins Portal — ICAR-Indian Institute of Vegetable Research",
+      "publisher": "ICAR-Indian Institute of Vegetable Research (IIVR), Varanasi",
+      "source_url": "https://icariivr.org.in/publications/technical-bulletin/",
+      "document_type": "html",
+      "language": "en",
+      "publication_date": null,
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "unclear",
+      "reuse_permission": "not_confirmed",
+      "categories": [
+        "crop_production",
+        "disease_management",
+        "pest_management"
+      ],
+      "crop_tags": [
+        "tomato",
+        "vegetables"
+      ],
+      "region": "India",
+      "verification_status": "verified_link_only",
+      "notes": "HTTP 200 portal page; contains restricted login banners for some internal modules and lacks explicit open republication license."
+    },
+    {
+      "source_id": "icar_indian_farming_epubs",
+      "title": "Indian Farming — ICAR e-Publications",
+      "publisher": "Indian Council of Agricultural Research (ICAR)",
+      "source_url": "https://epubs.icar.org.in/index.php/IndFarm",
+      "document_type": "journal_portal",
+      "language": "en",
+      "publication_date": "2026-11",
+      "accessibility": "accessible",
+      "text_extraction": "verified_extractable",
+      "license_status": "limited_open_access",
+      "reuse_permission": "not_confirmed",
+      "categories": [
+        "soil_health",
+        "crop_production",
+        "fertilizer_management"
+      ],
+      "crop_tags": [
+        "wheat",
+        "rice",
+        "pulses",
+        "turmeric"
+      ],
+      "region": "India",
+      "verification_status": "verified_link_only",
+      "notes": "HTTP 200. Journal About page states 'limited open access'; verify individual article CC/author rights before ingesting any PDF."
+    },
+    {
+      "source_id": "dac_agriwelfare_portal",
+      "title": "Department of Agriculture & Farmers Welfare Portal",
+      "publisher": "Ministry of Agriculture & Farmers Welfare, Government of India",
+      "source_url": "https://agriwelfare.gov.in/",
+      "document_type": "html",
+      "language": "en",
+      "publication_date": null,
+      "accessibility": "accessible",
+      "text_extraction": "minimal_shell",
+      "license_status": "unclear",
+      "reuse_permission": "not_confirmed",
+      "categories": [
+        "general_agriculture",
+        "soil_health"
+      ],
+      "crop_tags": [
+        "general"
+      ],
+      "region": "India",
+      "verification_status": "verified_link_only",
+      "notes": "Homepage returned HTTP 200 (166 chars minimal shell); legacy guessed subpaths (/en/SoilHealthCard and NMSA_Guidelines.pdf) returned HTTP 404."
+    },
+    {
+      "source_id": "shc_dac_portal",
+      "title": "Soil Health Card (SHC) Portal",
+      "publisher": "Department of Agriculture & Farmers Welfare, Government of India",
+      "source_url": "https://soilhealth.dac.gov.in/",
+      "document_type": "web_spa",
+      "language": "en",
+      "publication_date": null,
+      "accessibility": "accessible",
+      "text_extraction": "client_rendered_spa_not_extractable",
+      "license_status": "unclear",
+      "reuse_permission": "not_confirmed",
+      "categories": [
+        "soil_health",
+        "fertilizer_management"
+      ],
+      "crop_tags": [
+        "general"
+      ],
+      "region": "India",
+      "verification_status": "needs_manual_review",
+      "notes": "HTTP 200 returns a React SPA shell (11 chars static text). Manual browser inspection required to locate downloadable SHC PDFs/FAQs and check Government Open Data / copyright terms."
+    },
+    {
+      "source_id": "icar_legacy_gov_domain",
+      "title": "ICAR Legacy Domain (https://icar.gov.in/)",
+      "publisher": "Indian Council of Agricultural Research (ICAR)",
+      "source_url": "https://icar.gov.in/",
+      "document_type": "html",
+      "language": "en",
+      "publication_date": null,
+      "accessibility": "inaccessible",
+      "text_extraction": "failed",
+      "license_status": "unclear",
+      "reuse_permission": "not_confirmed",
+      "categories": [
+        "general_agriculture"
+      ],
+      "crop_tags": [
+        "general"
+      ],
+      "region": "India",
+      "verification_status": "inaccessible",
+      "notes": "SSLCertVerificationError: certificate hostname mismatch on icar.gov.in. Active verified portal is https://icar.org.in/."
+    },
+    {
+      "source_id": "icar_iiwbr_wheat",
+      "title": "ICAR-Indian Institute of Wheat and Barley Research (IIWBR)",
+      "publisher": "ICAR-IIWBR, Karnal",
+      "source_url": "https://iiwbr.org.in/",
+      "document_type": "html",
+      "language": "en",
+      "publication_date": null,
+      "accessibility": "inaccessible",
+      "text_extraction": "failed",
+      "license_status": "unclear",
+      "reuse_permission": "not_confirmed",
+      "categories": [
+        "crop_production"
+      ],
+      "crop_tags": [
+        "wheat"
+      ],
+      "region": "India",
+      "verification_status": "inaccessible",
+      "notes": "https://iiwbr.org.in/ timed out (ReadTimeout 18s) during inspection; https://iiwbr.icar.gov.in/ failed DNS resolution."
+    },
+    {
+      "source_id": "tnau_agritech_portal",
+      "title": "TNAU Agritech Portal",
+      "publisher": "Tamil Nadu Agricultural University (TNAU)",
+      "source_url": "https://agritech.tnau.ac.in/",
+      "document_type": "html",
+      "language": "en",
+      "publication_date": null,
+      "accessibility": "inaccessible",
+      "text_extraction": "failed",
+      "license_status": "unclear",
+      "reuse_permission": "not_confirmed",
+      "categories": [
+        "crop_production",
+        "pest_management"
+      ],
+      "crop_tags": [
+        "rice",
+        "wheat",
+        "maize",
+        "tomato",
+        "potato"
+      ],
+      "region": "India (Tamil Nadu)",
+      "verification_status": "inaccessible",
+      "notes": "Both https://agritech.tnau.ac.in/ and http://agritech.tnau.ac.in/ timed out on connect (15s timeout) from this network."
+    }
+  ]
+}

@@ -4,3 +4,16 @@ __pycache__/
 .venv/
 venv/
 .env
+
+# Phase 6 RAG local storage, vector DB, downloads & caches (manifest and docs remain tracked)
+rag/storage/*
+!rag/storage/.gitkeep
+rag/knowledge_base/downloads/
+rag/knowledge_base/raw/
+rag/knowledge_base/extracted/
+rag/knowledge_base/*.pdf
+rag/knowledge_base/tmp/
+rag/cache/
+chroma/
+*.sqlite3
+.huggingface/

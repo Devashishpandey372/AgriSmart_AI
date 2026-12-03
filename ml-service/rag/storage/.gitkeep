@@ -1,0 +1,1 @@
+# Preserve ml-service/rag/storage directory while ignoring ChromaDB and temporary files.
