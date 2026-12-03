@@ -27,14 +27,18 @@ import {
 import DashboardLayout from '../components/layout/DashboardLayout';
 import StatCard from '../components/common/StatCard';
 import EmptyState from '../components/common/EmptyState';
+import WeatherIcon from '../components/weather/WeatherIcon';
 import { QUICK_ACTIONS } from '../constants/navigation';
 import { getCropMeta } from '../constants/crops';
 import { useAuth } from '../context/AuthContext';
 import {
   fetchCropHistory,
   fetchFarms,
+  fetchFertilizerHistory,
   fetchHealthStatus,
+  fetchIrrigationHistory,
   fetchMySoilRecords,
+  fetchWeatherForecast,
   getApiErrorMessage,
 } from '../services/api';
 
@@ -105,16 +109,28 @@ export default function DashboardPage() {
   });
   const [latestPrediction, setLatestPrediction] = useState(null);
   const [soilRecordsCount, setSoilRecordsCount] = useState(0);
+  const [weatherPreview, setWeatherPreview] = useState(null);
+  const [latestFertilizer, setLatestFertilizer] = useState(null);
+  const [latestIrrigation, setLatestIrrigation] = useState(null);
 
   const loadDashboardData = async () => {
     setHealthState((prev) => ({ ...prev, loading: true, error: null }));
     setFarmState((prev) => ({ ...prev, loading: true, error: null }));
 
-    const [healthResult, farmsResult, cropHistResult, soilResult] = await Promise.allSettled([
+    const [
+      healthResult,
+      farmsResult,
+      cropHistResult,
+      soilResult,
+      fertHistResult,
+      irrigHistResult,
+    ] = await Promise.allSettled([
       fetchHealthStatus(),
       fetchFarms(),
       fetchCropHistory(),
       fetchMySoilRecords(),
+      fetchFertilizerHistory(),
+      fetchIrrigationHistory(),
     ]);
 
     if (healthResult.status === 'fulfilled') {
@@ -128,10 +144,11 @@ export default function DashboardPage() {
     }
 
     if (farmsResult.status === 'fulfilled') {
+      const farmList = farmsResult.value.farms || [];
       setFarmState({
         loading: false,
         error: null,
-        farms: farmsResult.value.farms || [],
+        farms: farmList,
         summary: farmsResult.value.summary || {
           totalFarms: 0,
           totalAreaAcres: 0,
@@ -139,6 +156,20 @@ export default function DashboardPage() {
           locations: [],
         },
       });
+
+      const farmWithCoords = farmList.find(
+        (f) => f.latitude !== null && f.latitude !== undefined && f.longitude !== null && f.longitude !== undefined
+      );
+      if (farmWithCoords) {
+        try {
+          const weatherRes = await fetchWeatherForecast(farmWithCoords._id);
+          setWeatherPreview(weatherRes);
+        } catch {
+          setWeatherPreview(null);
+        }
+      } else {
+        setWeatherPreview(null);
+      }
     } else {
       setFarmState((prev) => ({
         ...prev,
@@ -154,6 +185,14 @@ export default function DashboardPage() {
 
     if (soilResult.status === 'fulfilled') {
       setSoilRecordsCount((soilResult.value.records || []).length);
+    }
+
+    if (fertHistResult.status === 'fulfilled') {
+      setLatestFertilizer((fertHistResult.value.history || [])[0] || null);
+    }
+
+    if (irrigHistResult.status === 'fulfilled') {
+      setLatestIrrigation((irrigHistResult.value.history || [])[0] || null);
     }
   };
 
@@ -298,18 +337,28 @@ export default function DashboardPage() {
         />
         <StatCard
           title="Latest Weather"
-          value="—"
-          subtitle="Connect farm location for live forecast"
-          badge="Phase 4"
+          value={weatherPreview ? `${weatherPreview.current.temperature} °C` : '—'}
+          subtitle={
+            weatherPreview
+              ? `${weatherPreview.current.condition} • ${weatherPreview.farm?.farmName}`
+              : 'Set farm coordinates on Weather page'
+          }
+          badge={weatherPreview ? 'Open-Meteo' : 'Phase 4'}
           icon={FiCloudRain}
           loading={farmState.loading}
           tone="sky"
         />
         <StatCard
           title="Irrigation Advisory"
-          value="Pending"
-          subtitle="Requires weather & soil data"
-          badge="Phase 4"
+          value={latestIrrigation?.statusLabel || 'Not Checked'}
+          subtitle={
+            latestIrrigation
+              ? `${latestIrrigation.farmId?.farmName || 'Latest farm'} • ${new Date(
+                  latestIrrigation.createdAt
+                ).toLocaleDateString()}`
+              : 'Run check in Irrigation Advisory'
+          }
+          badge={latestIrrigation ? 'Live Rule' : 'Phase 4'}
           icon={FiDroplet}
           loading={farmState.loading}
           tone="sky"
@@ -334,7 +383,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
           {QUICK_ACTIONS.map((action) => {
             const Icon = action.icon;
             return (
@@ -360,6 +409,137 @@ export default function DashboardPage() {
               </Link>
             );
           })}
+        </div>
+      </section>
+
+      {/* Weather Forecast Preview + Latest Advisories (Phase 4) */}
+      <section className="mt-8 grid gap-6 lg:grid-cols-12">
+        <div className="agri-card p-6 lg:col-span-7">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Weather &amp; 3-Day Forecast Preview
+              </h2>
+              <p className="text-xs text-slate-500">
+                {weatherPreview
+                  ? `${weatherPreview.locationLabel} (${weatherPreview.farm?.farmName})`
+                  : 'Connect farm coordinates to view live Open-Meteo weather'}
+              </p>
+            </div>
+            <Link to="/weather" className="agri-btn-secondary px-3.5 py-1.5 text-xs">
+              Full Forecast
+            </Link>
+          </div>
+
+          {weatherPreview ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-slate-50 p-4">
+                <div className="flex items-center gap-3">
+                  <WeatherIcon icon={weatherPreview.current.icon} className="h-8 w-8" />
+                  <div>
+                    <p className="text-xl font-extrabold text-slate-900">
+                      {weatherPreview.current.temperature} °C
+                    </p>
+                    <p className="text-xs text-slate-600">{weatherPreview.current.condition}</p>
+                  </div>
+                </div>
+                <div className="flex gap-4 text-xs text-slate-600">
+                  <span>Humidity: <strong>{weatherPreview.current.humidity}%</strong></span>
+                  <span>Wind: <strong>{weatherPreview.current.windSpeed} km/h</strong></span>
+                  <span>Rain: <strong>{weatherPreview.current.precipitation} mm</strong></span>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                {(weatherPreview.daily || []).slice(0, 3).map((day) => (
+                  <div
+                    key={day.date}
+                    className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-xs"
+                  >
+                    <p className="font-bold text-slate-800">
+                      {new Date(`${day.date}T00:00:00`).toLocaleDateString(undefined, {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                      })}
+                    </p>
+                    <div className="mt-1.5 flex items-center justify-between">
+                      <span className="font-bold text-slate-900">
+                        {day.tempMax}° / {day.tempMin}°
+                      </span>
+                      <span className="text-sky-700">{day.precipitationSum} mm</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <EmptyState
+              icon={FiCloudRain}
+              title="No Farm Coordinates Set Yet"
+              description="Open the Weather page to search your village or district via Open-Meteo and save farm coordinates."
+              actionLabel="Set Farm Weather Location"
+              actionTo="/weather"
+            />
+          )}
+        </div>
+
+        <div className="agri-card flex flex-col justify-between p-6 lg:col-span-5">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">Latest Farm Advisories</h2>
+            <p className="mt-0.5 text-xs text-slate-500">
+              Recent Fertilizer &amp; Irrigation guidance from MongoDB
+            </p>
+
+            <div className="mt-4 space-y-3">
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-slate-800">Fertilizer Advisory</p>
+                  <Link
+                    to="/fertilizer-advisory"
+                    className="text-[11px] font-semibold text-agri-primary hover:underline"
+                  >
+                    Open
+                  </Link>
+                </div>
+                <p className="mt-1 text-xs text-slate-600">
+                  {latestFertilizer
+                    ? `${latestFertilizer.farmId?.farmName || 'Farm'} (${
+                        latestFertilizer.selectedCrop || 'General'
+                      }): ${latestFertilizer.statusLabel}`
+                    : 'No fertilizer advisory generated yet.'}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs font-bold text-slate-800">Irrigation Advisory</p>
+                  <Link
+                    to="/irrigation-advisory"
+                    className="text-[11px] font-semibold text-agri-primary hover:underline"
+                  >
+                    Open
+                  </Link>
+                </div>
+                <p className="mt-1 text-xs text-slate-600">
+                  {latestIrrigation
+                    ? `${latestIrrigation.farmId?.farmName || 'Farm'} (${
+                        latestIrrigation.selectedCrop || 'No crop'
+                      }): ${latestIrrigation.statusLabel}`
+                    : 'No irrigation advisory checked yet.'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link to="/fertilizer-advisory" className="agri-btn-secondary flex-1 px-3 py-2 text-xs">
+              Fertilizer Guidance
+            </Link>
+            <Link to="/irrigation-advisory" className="agri-btn-secondary flex-1 px-3 py-2 text-xs">
+              Irrigation Check
+            </Link>
+          </div>
         </div>
       </section>
 

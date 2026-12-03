@@ -11,6 +11,9 @@ import userRoutes from './routes/userRoutes.js';
 import farmRoutes from './routes/farmRoutes.js';
 import soilRoutes from './routes/soilRoutes.js';
 import cropRoutes from './routes/cropRoutes.js';
+import weatherRoutes from './routes/weatherRoutes.js';
+import fertilizerRoutes from './routes/fertilizerRoutes.js';
+import irrigationRoutes from './routes/irrigationRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -58,6 +61,9 @@ app.use('/api/users', userRoutes);
 app.use('/api/farms', farmRoutes);
 app.use('/api/soil', soilRoutes);
 app.use('/api/crop', cropRoutes);
+app.use('/api/weather', weatherRoutes);
+app.use('/api/fertilizer', fertilizerRoutes);
+app.use('/api/irrigation', irrigationRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

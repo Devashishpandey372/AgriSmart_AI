@@ -42,6 +42,14 @@ const farmValidation = [
   body('irrigationAvailable')
     .isIn(IRRIGATION_OPTIONS)
     .withMessage('Irrigation availability must be Available, Partial, or Not Available.'),
+  body('latitude')
+    .optional({ values: 'null' })
+    .isFloat({ min: -90, max: 90 })
+    .withMessage('Latitude must be between -90 and 90.'),
+  body('longitude')
+    .optional({ values: 'null' })
+    .isFloat({ min: -180, max: 180 })
+    .withMessage('Longitude must be between -180 and 180.'),
 ];
 
 router.use(protect);

@@ -33,6 +33,10 @@ export function errorHandler(err, _req, res, _next) {
     message,
   };
 
+  if (err.code && typeof err.code === 'string') {
+    response.code = err.code;
+  }
+
   if (errors) {
     response.errors = errors;
   }

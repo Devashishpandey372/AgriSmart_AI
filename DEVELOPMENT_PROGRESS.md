@@ -1,6 +1,6 @@
 # AgriSmart AI — Development Progress Tracker
 
-## Current Status: Phase 3 (Completed & Verified; Ready for Phase 4)
+## Current Status: Phase 4 (Completed & Verified; Ready for Phase 5)
 
 ### Phase 1: Project Setup and UI
 - [x] `frontend/` and `backend/` scaffold, Express + MongoDB `/api/health`, Tailwind UI shell, Landing, Login/Register UI, Dashboard, and docs.
@@ -9,23 +9,20 @@
 - [x] `User` and `Farm` Mongoose models, bcryptjs + JWT `httpOnly` cookie auth (`/api/auth/*`), Profile (`/api/users/profile`), Farm CRUD (`/api/farms/*`) with ownership checks, and live Dashboard farm stats.
 
 ### Phase 3: Soil Analysis and ML Crop Recommendation
-- [x] Downloaded public 8-column `Crop_recommendation.csv` (2,200 rows, 22 crops, 0 missing values) into `ml-service/datasets/`
-- [x] Built EDA, leak-free Scikit-learn pipeline preprocessing, and 5-model cross-validation training script (`ml-service/training/train_crop_model.py`)
-- [x] Compared Logistic Regression, Decision Tree, Random Forest, KNN, and SVM; selected **Random Forest** (`crop-random-forest-v1.0.0`, 5-fold CV F1-Macro `0.9937`, Test Accuracy `0.9955`) and exported Joblib + metadata + plots
-- [x] Built Python FastAPI microservice (`ml-service/main.py`, `routers/crop_router.py`, `services/crop_service.py`) with `/health`, `/model-info`, `/predict-crop`, and Swagger docs
-- [x] Created `SoilRecord` and `CropPrediction` Mongoose models and Express endpoints (`/api/soil/*`, `/api/crop/*`) with Axios ML integration and graceful `503` handling
-- [x] Built `SoilAnalysisPage`, `CropRecommendationPage`, `CropHistoryPage`, reusable `SoilParameterForm` & `CropArtwork`, and integrated live crop prediction into `DashboardPage`
-- [x] Verified Python `unittest` suite (4/4), offline ML `503` handling, online FastAPI + Node + MongoDB integration, cross-user data isolation (`403`), and `vite build`
-- [x] Created `DATASET_DOCUMENTATION.md` & `ML_MODEL_REPORT.md` and updated `README.md`, `API_DOCUMENTATION.md`, and `DEVELOPMENT_PROGRESS.md`
+- [x] Public `Crop_recommendation.csv` (2,200 rows, 22 crops), EDA/cleaning, 5-model cross-validation (`Random Forest` `crop-random-forest-v1.0.0`, CV F1 `0.9937`, Test Acc `0.9955`), FastAPI service (`ml-service/`), `SoilRecord` & `CropPrediction` models, `/api/soil/*` & `/api/crop/*`, and Soil/Recommendation/History UI pages.
+
+### Phase 4: Weather, Fertilizer, and Irrigation Advisory
+- [x] Extended `Farm` model with optional `latitude`, `longitude`, and `resolvedLocationName`, and created `WeatherCache` & `AdvisoryHistory` Mongoose models
+- [x] Integrated Open-Meteo Forecast & Geocoding APIs (`weatherService.js`, `weatherController.js`, `weatherRoutes.js`) with 20-minute MongoDB caching, coordinate validation, and graceful `400`/`503` error handling (`/api/weather/current`, `/forecast`, `/advisory`, `/geocode`, `/coordinates`)
+- [x] Built configurable, documented rule-based Fertilizer Advisory module (`agronomicRules.js`, `fertilizerService.js`, `fertilizerController.js`, `fertilizerRoutes.js`) using latest `SoilRecord` + `CropPrediction` / manual crop with ICAR/FAO limitations (`POST /api/fertilizer/advisory`, `GET /api/fertilizer/history`)
+- [x] Built rule-based Irrigation Advisory module (`irrigationService.js`, `irrigationController.js`, `irrigationRoutes.js`) handling Open-Meteo forecast rainfall, crop demand tiers, `Insufficient data` states, and non-sensor disclaimers (`POST /api/irrigation/advisory`, `GET /api/irrigation/history`)
+- [x] Built `WeatherPage` (`/weather`), `FertilizerAdvisoryPage` (`/fertilizer-advisory`), `IrrigationAdvisoryPage` (`/irrigation-advisory`), `WeatherIcon`, updated `navigation.js` & `App.jsx`, and integrated live weather preview & advisory summaries into `DashboardPage`
+- [x] Executed full Phase 4 + Phase 1–3 regression tests (13 online integration checks + 3 unreachable-API `503` failure checks), Python `unittest` (4/4), and `vite build` (`552` modules)
+- [x] Created `WEATHER_INTEGRATION.md`, `FERTILIZER_ADVISORY_REPORT.md`, `IRRIGATION_ADVISORY_REPORT.md`, and updated `README.md`, `API_DOCUMENTATION.md`, and `DEVELOPMENT_PROGRESS.md`
 
 ---
 
 ### Upcoming Phases
-
-#### Phase 4: Weather, Fertilizer, and Irrigation Advisory
-- [ ] Weather API integration & `WeatherRecord` model (`GET /api/weather/:farmId`)
-- [ ] Rule-based Fertilizer Recommendation engine
-- [ ] Rule-based Irrigation Advisory engine
 
 #### Phase 5: Advanced ML (Disease Detection & Yield Prediction)
 - [ ] Leaf image upload (Multer + Cloudinary) & `DiseasePrediction` model

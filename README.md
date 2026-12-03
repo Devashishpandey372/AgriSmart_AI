@@ -10,11 +10,12 @@ React + Vite Frontend (Tailwind CSS, Recharts, Axios withCredentials)
         ▼  REST API (/api/*) + httpOnly JWT Cookie
 Node.js + Express Backend (Mongoose, JWT, bcryptjs, express-validator, Axios)
         ├──► MongoDB Database (agrismart_ai)
+        ├──► Open-Meteo Weather & Geocoding APIs (Cached in WeatherCache)
         └──► Python FastAPI ML Microservice (http://127.0.0.1:8000)
                  └── Crop Recommendation (Scikit-learn Pipeline + Joblib)
 ```
 
-> The React frontend never talks directly to the Python ML service. All ML requests pass through Node.js/Express, which validates JWT authentication, verifies farm ownership, logs records in MongoDB, and handles ML downtime gracefully (`503`).
+> The React frontend never talks directly to the Python ML service or Open-Meteo APIs. All external & ML requests pass through Node.js/Express, which validates JWT authentication, enforces farm ownership, caches/persists records in MongoDB, and handles external outages gracefully (`503`).
 
 ## Project Structure
 
@@ -26,22 +27,23 @@ AgriSmart_AI/
 │   │   │   ├── auth/          # ProtectedRoute, PublicOnlyRoute
 │   │   │   ├── common/        # ConfirmModal, EmptyState, LanguageSwitch, Logo, StatCard
 │   │   │   ├── crops/         # CropArtwork
-│   │   │   ├── farms/         # FarmForm
+│   │   │   ├── farms/         # FarmForm (including optional lat/lng)
 │   │   │   ├── layout/        # PublicNavbar, DashboardLayout
-│   │   │   └── soil/          # SoilParameterForm
+│   │   │   ├── soil/          # SoilParameterForm
+│   │   │   └── weather/       # WeatherIcon
 │   │   ├── constants/         # Navigation, Indian states, soil options, crop metadata
 │   │   ├── context/           # AuthContext
-│   │   ├── pages/             # Landing, Login, Register, Dashboard, Profile, Farms, Soil, CropRecommendation, CropHistory
+│   │   ├── pages/             # Landing, Login, Register, Dashboard, Profile, Farms, Soil, CropRecommendation, CropHistory, Weather, FertilizerAdvisory, IrrigationAdvisory
 │   │   └── services/          # Axios API client
 │   └── package.json
 ├── backend/                   # Node.js + Express + MongoDB API server
 │   ├── src/
-│   │   ├── config/            # env.js, db.js
-│   │   ├── controllers/       # authController, userController, farmController, soilController, cropController
+│   │   ├── config/            # env.js, db.js, agronomicRules.js
+│   │   ├── controllers/       # auth, user, farm, soil, crop, weather, fertilizer, irrigation
 │   │   ├── middleware/        # authMiddleware, validateRequest, errorHandler
-│   │   ├── models/            # User, Farm, SoilRecord, CropPrediction
-│   │   ├── routes/            # healthRoutes, authRoutes, userRoutes, farmRoutes, soilRoutes, cropRoutes
-│   │   ├── services/          # authService, userService, farmService, soilService, mlClientService, cropService
+│   │   ├── models/            # User, Farm, SoilRecord, CropPrediction, WeatherCache, AdvisoryHistory
+│   │   ├── routes/            # health, auth, users, farms, soil, crop, weather, fertilizer, irrigation
+│   │   ├── services/          # auth, user, farm, soil, mlClient, crop, weather, fertilizer, irrigation
 │   │   └── utils/             # AppError, token.js
 │   └── package.json
 ├── ml-service/                # Python FastAPI ML microservice (Phase 3+)
@@ -56,7 +58,10 @@ AgriSmart_AI/
 ├── API_DOCUMENTATION.md
 ├── DATASET_DOCUMENTATION.md
 ├── DEVELOPMENT_PROGRESS.md
+├── FERTILIZER_ADVISORY_REPORT.md
+├── IRRIGATION_ADVISORY_REPORT.md
 ├── ML_MODEL_REPORT.md
+├── WEATHER_INTEGRATION.md
 └── README.md
 ```
 
@@ -81,6 +86,9 @@ AgriSmart_AI/
   JWT_EXPIRES_IN=7d
   COOKIE_NAME=agrismart_token
   ML_SERVICE_URL=http://127.0.0.1:8000
+  WEATHER_API_URL=https://api.open-meteo.com/v1
+  GEOCODING_API_URL=https://geocoding-api.open-meteo.com/v1
+  WEATHER_CACHE_TTL_MINUTES=20
   ```
 - **Frontend (`frontend/.env`):**
   ```env
@@ -110,8 +118,6 @@ cd ml-service
 python training/train_crop_model.py
 ```
 
-This generates `ml-service/models/crop_recommendation_pipeline.joblib`, `crop_model_metadata.json`, `model_comparison_report.json`, and EDA/evaluation plots inside `ml-service/models/reports/`.
-
 ### 4. Start the 3 Services in Separate Terminals
 
 ```bash
@@ -128,9 +134,14 @@ cd frontend
 npm run dev
 ```
 
-### 5. Run Automated ML Unit Tests
+### 5. Run Automated Tests
 
 ```bash
+# Python FastAPI ML unit tests
 cd ml-service
 python -m unittest discover -s tests -v
+
+# Frontend production build check
+cd frontend
+npm run build
 ```

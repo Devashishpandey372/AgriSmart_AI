@@ -14,12 +14,12 @@ import FarmDetailsPage from './pages/FarmDetailsPage';
 import SoilAnalysisPage from './pages/SoilAnalysisPage';
 import CropRecommendationPage from './pages/CropRecommendationPage';
 import CropHistoryPage from './pages/CropHistoryPage';
+import WeatherPage from './pages/WeatherPage';
+import FertilizerAdvisoryPage from './pages/FertilizerAdvisoryPage';
+import IrrigationAdvisoryPage from './pages/IrrigationAdvisoryPage';
 import ModulePlaceholderPage from './pages/ModulePlaceholderPage';
 
 const UPCOMING_MODULE_PATHS = [
-  '/fertilizer',
-  '/weather',
-  '/irrigation',
   '/disease-detection',
   '/yield-prediction',
   '/assistant',
@@ -130,6 +130,33 @@ export default function App() {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/weather"
+        element={
+          <ProtectedRoute>
+            <WeatherPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/fertilizer-advisory"
+        element={
+          <ProtectedRoute>
+            <FertilizerAdvisoryPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/irrigation-advisory"
+        element={
+          <ProtectedRoute>
+            <IrrigationAdvisoryPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/fertilizer" element={<Navigate to="/fertilizer-advisory" replace />} />
+      <Route path="/irrigation" element={<Navigate to="/irrigation-advisory" replace />} />
 
       {UPCOMING_MODULE_PATHS.map((path) => (
         <Route

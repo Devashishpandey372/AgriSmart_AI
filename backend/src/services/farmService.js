@@ -18,6 +18,9 @@ const ALLOWED_FARM_FIELDS = [
   'previousCrop',
   'currentCrop',
   'irrigationAvailable',
+  'latitude',
+  'longitude',
+  'resolvedLocationName',
 ];
 
 function computeFarmSummary(farms) {
@@ -55,8 +58,13 @@ export async function createFarm(userId, payload) {
   const farmData = { userId };
   for (const field of ALLOWED_FARM_FIELDS) {
     if (payload[field] !== undefined) {
-      farmData[field] =
-        typeof payload[field] === 'string' ? payload[field].trim() : payload[field];
+      if (field === 'latitude' || field === 'longitude') {
+        farmData[field] =
+          payload[field] === '' || payload[field] === null ? null : Number(payload[field]);
+      } else {
+        farmData[field] =
+          typeof payload[field] === 'string' ? payload[field].trim() : payload[field];
+      }
     }
   }
   farmData.area = Number(farmData.area);
@@ -87,12 +95,15 @@ export async function updateOwnedFarm(farmId, userId, updates) {
 
   for (const field of ALLOWED_FARM_FIELDS) {
     if (updates[field] !== undefined) {
-      farm[field] =
-        field === 'area'
-          ? Number(updates[field])
-          : typeof updates[field] === 'string'
-          ? updates[field].trim()
-          : updates[field];
+      if (field === 'area') {
+        farm[field] = Number(updates[field]);
+      } else if (field === 'latitude' || field === 'longitude') {
+        farm[field] =
+          updates[field] === '' || updates[field] === null ? null : Number(updates[field]);
+      } else {
+        farm[field] =
+          typeof updates[field] === 'string' ? updates[field].trim() : updates[field];
+      }
     }
   }
 

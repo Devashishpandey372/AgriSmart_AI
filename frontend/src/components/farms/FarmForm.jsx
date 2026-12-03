@@ -16,6 +16,8 @@ const EMPTY_FARM = {
   previousCrop: '',
   currentCrop: '',
   irrigationAvailable: 'Available',
+  latitude: '',
+  longitude: '',
 };
 
 export default function FarmForm({
@@ -45,6 +47,8 @@ export default function FarmForm({
         previousCrop: initialValues.previousCrop || '',
         currentCrop: initialValues.currentCrop || '',
         irrigationAvailable: initialValues.irrigationAvailable || 'Available',
+        latitude: initialValues.latitude ?? '',
+        longitude: initialValues.longitude ?? '',
       });
     }
   }, [initialValues]);
@@ -81,6 +85,18 @@ export default function FarmForm({
     if (!formData.irrigationAvailable) {
       next.irrigationAvailable = 'Please select irrigation availability.';
     }
+    if (formData.latitude !== '' && formData.latitude !== null) {
+      const lat = Number(formData.latitude);
+      if (Number.isNaN(lat) || lat < -90 || lat > 90) {
+        next.latitude = 'Latitude must be between -90 and 90.';
+      }
+    }
+    if (formData.longitude !== '' && formData.longitude !== null) {
+      const lng = Number(formData.longitude);
+      if (Number.isNaN(lng) || lng < -180 || lng > 180) {
+        next.longitude = 'Longitude must be between -180 and 180.';
+      }
+    }
     return next;
   };
 
@@ -95,6 +111,14 @@ export default function FarmForm({
     onSubmit({
       ...formData,
       area: Number(formData.area),
+      latitude:
+        formData.latitude === '' || formData.latitude === null
+          ? null
+          : Number(formData.latitude),
+      longitude:
+        formData.longitude === '' || formData.longitude === null
+          ? null
+          : Number(formData.longitude),
     });
   };
 
@@ -336,6 +360,48 @@ export default function FarmForm({
             placeholder="e.g., Wheat"
             className="agri-input"
           />
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label
+            htmlFor="latitude"
+            className="mb-1.5 block text-xs font-semibold text-slate-700"
+          >
+            Latitude (Optional — for Weather Advisory)
+          </label>
+          <input
+            id="latitude"
+            name="latitude"
+            type="number"
+            step="any"
+            value={formData.latitude}
+            onChange={handleChange}
+            placeholder="e.g., 24.577"
+            className="agri-input"
+          />
+          {renderError('latitude')}
+        </div>
+
+        <div>
+          <label
+            htmlFor="longitude"
+            className="mb-1.5 block text-xs font-semibold text-slate-700"
+          >
+            Longitude (Optional — for Weather Advisory)
+          </label>
+          <input
+            id="longitude"
+            name="longitude"
+            type="number"
+            step="any"
+            value={formData.longitude}
+            onChange={handleChange}
+            placeholder="e.g., 80.832"
+            className="agri-input"
+          />
+          {renderError('longitude')}
         </div>
       </div>
 

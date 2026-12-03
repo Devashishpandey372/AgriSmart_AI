@@ -122,4 +122,62 @@ export async function fetchCropModelInfo() {
   return response.data;
 }
 
+// Weather APIs (Phase 4)
+export async function geocodeWeatherLocation(query) {
+  const response = await api.get('/weather/geocode', { params: { query } });
+  return response.data;
+}
+
+export async function saveFarmCoordinates(payload) {
+  const response = await api.post('/weather/coordinates', payload);
+  return response.data;
+}
+
+export async function fetchCurrentWeather(farmId, refresh = false) {
+  const response = await api.get('/weather/current', {
+    params: { farmId, ...(refresh ? { refresh: 'true' } : {}) },
+  });
+  return response.data;
+}
+
+export async function fetchWeatherForecast(farmId, refresh = false) {
+  const response = await api.get('/weather/forecast', {
+    params: { farmId, ...(refresh ? { refresh: 'true' } : {}) },
+  });
+  return response.data;
+}
+
+export async function fetchWeatherAdvisory(farmId, refresh = false) {
+  const response = await api.get('/weather/advisory', {
+    params: { farmId, ...(refresh ? { refresh: 'true' } : {}) },
+  });
+  return response.data;
+}
+
+// Fertilizer Advisory APIs (Phase 4)
+export async function generateFertilizerAdvisory(payload) {
+  const response = await api.post('/fertilizer/advisory', payload);
+  return response.data;
+}
+
+export async function fetchFertilizerHistory(farmId = null) {
+  const response = await api.get('/fertilizer/history', {
+    params: farmId ? { farmId } : {},
+  });
+  return response.data;
+}
+
+// Irrigation Advisory APIs (Phase 4)
+export async function generateIrrigationAdvisory(payload) {
+  const response = await api.post('/irrigation/advisory', payload);
+  return response.data;
+}
+
+export async function fetchIrrigationHistory(farmId = null) {
+  const response = await api.get('/irrigation/history', {
+    params: farmId ? { farmId } : {},
+  });
+  return response.data;
+}
+
 export default api;

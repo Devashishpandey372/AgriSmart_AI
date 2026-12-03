@@ -239,13 +239,10 @@ export default function DashboardLayout({ title, subtitle, children }) {
 
       {/* Mobile Bottom Navigation */}
       <nav className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-around border-t border-slate-200 bg-white py-2 lg:hidden">
-        {[
-          SIDEBAR_NAV_ITEMS[0],
-          SIDEBAR_NAV_ITEMS[1],
-          SIDEBAR_NAV_ITEMS[2],
-          SIDEBAR_NAV_ITEMS[5],
-          SIDEBAR_NAV_ITEMS[10],
-        ].map((item) => {
+        {['/dashboard', '/farms', '/soil', '/weather', '/profile']
+          .map((p) => SIDEBAR_NAV_ITEMS.find((item) => item.path === p))
+          .filter(Boolean)
+          .map((item) => {
           const Icon = item.icon;
           return (
             <NavLink

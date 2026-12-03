@@ -16,6 +16,9 @@ const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   cookieName: process.env.COOKIE_NAME || 'agrismart_token',
   mlServiceUrl: process.env.ML_SERVICE_URL || 'http://127.0.0.1:8000',
+  weatherApiUrl: process.env.WEATHER_API_URL || 'https://api.open-meteo.com/v1',
+  geocodingApiUrl: process.env.GEOCODING_API_URL || 'https://geocoding-api.open-meteo.com/v1',
+  weatherCacheTtlMinutes: Number(process.env.WEATHER_CACHE_TTL_MINUTES) || 20,
 };
 
 export default env;
