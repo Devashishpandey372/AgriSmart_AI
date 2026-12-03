@@ -12,7 +12,13 @@ export function errorHandler(err, _req, res, _next) {
   let message = err.message || 'Internal server error';
   let errors = err.errors || undefined;
 
-  if (err.name === 'CastError') {
+  if (err.name === 'MulterError') {
+    statusCode = 400;
+    message =
+      err.code === 'LIMIT_FILE_SIZE'
+        ? 'Uploaded image exceeds the 5 MB size limit.'
+        : err.message;
+  } else if (err.name === 'CastError') {
     statusCode = 400;
     message = `Invalid ${err.path}: ${err.value}`;
   } else if (err.code === 11000) {

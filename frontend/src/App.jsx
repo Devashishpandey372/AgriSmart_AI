@@ -17,11 +17,11 @@ import CropHistoryPage from './pages/CropHistoryPage';
 import WeatherPage from './pages/WeatherPage';
 import FertilizerAdvisoryPage from './pages/FertilizerAdvisoryPage';
 import IrrigationAdvisoryPage from './pages/IrrigationAdvisoryPage';
+import DiseaseDetectionPage from './pages/DiseaseDetectionPage';
+import YieldPredictionPage from './pages/YieldPredictionPage';
 import ModulePlaceholderPage from './pages/ModulePlaceholderPage';
 
 const UPCOMING_MODULE_PATHS = [
-  '/disease-detection',
-  '/yield-prediction',
   '/assistant',
 ];
 
@@ -152,6 +152,22 @@ export default function App() {
         element={
           <ProtectedRoute>
             <IrrigationAdvisoryPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/disease-detection"
+        element={
+          <ProtectedRoute>
+            <DiseaseDetectionPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/yield-prediction"
+        element={
+          <ProtectedRoute>
+            <YieldPredictionPage />
           </ProtectedRoute>
         }
       />

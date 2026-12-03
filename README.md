@@ -12,7 +12,9 @@ Node.js + Express Backend (Mongoose, JWT, bcryptjs, express-validator, Axios)
         ├──► MongoDB Database (agrismart_ai)
         ├──► Open-Meteo Weather & Geocoding APIs (Cached in WeatherCache)
         └──► Python FastAPI ML Microservice (http://127.0.0.1:8000)
-                 └── Crop Recommendation (Scikit-learn Pipeline + Joblib)
+                 ├── Crop Recommendation (Scikit-learn Random Forest Pipeline + Joblib)
+                 ├── Crop Disease Detection (TensorFlow/Keras MobileNetV2 Transfer Learning)
+                 └── Crop Yield Prediction (Scikit-learn Random Forest Regressor + Joblib)
 ```
 
 > The React frontend never talks directly to the Python ML service or Open-Meteo APIs. All external & ML requests pass through Node.js/Express, which validates JWT authentication, enforces farm ownership, caches/persists records in MongoDB, and handles external outages gracefully (`503`).
@@ -33,35 +35,42 @@ AgriSmart_AI/
 │   │   │   └── weather/       # WeatherIcon
 │   │   ├── constants/         # Navigation, Indian states, soil options, crop metadata
 │   │   ├── context/           # AuthContext
-│   │   ├── pages/             # Landing, Login, Register, Dashboard, Profile, Farms, Soil, CropRecommendation, CropHistory, Weather, FertilizerAdvisory, IrrigationAdvisory
+│   │   ├── pages/             # Landing, Login, Register, Dashboard, Profile, Farms, Soil, CropRecommendation, CropHistory, Weather, FertilizerAdvisory, IrrigationAdvisory, DiseaseDetection, YieldPrediction
 │   │   └── services/          # Axios API client
 │   └── package.json
 ├── backend/                   # Node.js + Express + MongoDB API server
 │   ├── src/
 │   │   ├── config/            # env.js, db.js, agronomicRules.js
-│   │   ├── controllers/       # auth, user, farm, soil, crop, weather, fertilizer, irrigation
-│   │   ├── middleware/        # authMiddleware, validateRequest, errorHandler
-│   │   ├── models/            # User, Farm, SoilRecord, CropPrediction, WeatherCache, AdvisoryHistory
-│   │   ├── routes/            # health, auth, users, farms, soil, crop, weather, fertilizer, irrigation
-│   │   ├── services/          # auth, user, farm, soil, mlClient, crop, weather, fertilizer, irrigation
+│   │   ├── controllers/       # auth, user, farm, soil, crop, weather, fertilizer, irrigation, disease, yield
+│   │   ├── middleware/        # authMiddleware, uploadMiddleware (Multer), validateRequest, errorHandler
+│   │   ├── models/            # User, Farm, SoilRecord, CropPrediction, WeatherCache, AdvisoryHistory, DiseasePrediction, YieldPrediction
+│   │   ├── routes/            # health, auth, users, farms, soil, crop, weather, fertilizer, irrigation, disease, yield
+│   │   ├── services/          # auth, user, farm, soil, mlClient, crop, weather, fertilizer, irrigation, disease, yield
 │   │   └── utils/             # AppError, token.js
 │   └── package.json
-├── ml-service/                # Python FastAPI ML microservice (Phase 3+)
+├── ml-service/                # Python FastAPI ML microservice (Phase 3 & Phase 5)
 │   ├── datasets/              # Crop_recommendation.csv
-│   ├── models/                # Joblib pipeline, metadata JSON, comparison report, EDA/evaluation PNGs
-│   ├── routers/               # crop_router.py (/health, /model-info, /predict-crop)
-│   ├── services/              # crop_service.py
-│   ├── tests/                 # test_crop_ml.py
+│   ├── models/                # Crop recommendation Joblib pipeline, metadata JSON, reports
+│   ├── disease/               # PlantVillage 12-class subset, MobileNetV2 .keras model, reports, FastAPI router/service
+│   ├── yield/                 # crop_yield.csv dataset, Random Forest Regressor Joblib pipeline, training & reports
+│   ├── routers/               # crop_router.py, yield_router.py (plus disease/routers/disease_router.py)
+│   ├── services/              # crop_service.py, yield_service.py (plus disease/services/disease_service.py)
+│   ├── tests/                 # test_crop_ml.py, test_disease_ml.py, test_yield_ml.py
 │   ├── training/              # train_crop_model.py
-│   ├── main.py
+│   ├── main.py                # FastAPI app v3.0.0
 │   └── requirements.txt
 ├── API_DOCUMENTATION.md
 ├── DATASET_DOCUMENTATION.md
 ├── DEVELOPMENT_PROGRESS.md
+├── DISEASE_DATASET_DOCUMENTATION.md
+├── DISEASE_DETECTION_REPORT.md
 ├── FERTILIZER_ADVISORY_REPORT.md
 ├── IRRIGATION_ADVISORY_REPORT.md
 ├── ML_MODEL_REPORT.md
+├── PHASE5_PROGRESS.md
 ├── WEATHER_INTEGRATION.md
+├── YIELD_DATASET_DOCUMENTATION.md
+├── YIELD_PREDICTION_REPORT.md
 └── README.md
 ```
 
@@ -111,11 +120,20 @@ cd ml-service
 pip install -r requirements.txt
 ```
 
-### 3. Train the Crop Recommendation ML Model (First Time / Retraining)
+### 3. Train ML Models (First Time / Retraining)
 
 ```bash
 cd ml-service
+
+# Phase 3: Crop Recommendation Random Forest
 python training/train_crop_model.py
+
+# Phase 5A: Crop Disease Detection (MobileNetV2 Transfer Learning)
+python disease/training/download_plantvillage_subset.py
+python disease/training/train_disease_model.py
+
+# Phase 5B: Crop Yield Prediction (Regression)
+python yield/training/train_yield_model.py
 ```
 
 ### 4. Start the 3 Services in Separate Terminals

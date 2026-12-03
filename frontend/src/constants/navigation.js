@@ -91,7 +91,7 @@ export const SIDEBAR_NAV_ITEMS = [
     path: '/disease-detection',
     icon: FiShield,
     phase: 'Phase 5',
-    ready: false,
+    ready: true,
     description: 'Upload leaf photos for preliminary MobileNetV2 deep learning disease screening.',
   },
   {
@@ -100,7 +100,7 @@ export const SIDEBAR_NAV_ITEMS = [
     path: '/yield-prediction',
     icon: FiTrendingUp,
     phase: 'Phase 5',
-    ready: false,
+    ready: true,
     description: 'Regression-based crop yield and production estimates using validated features.',
   },
   {

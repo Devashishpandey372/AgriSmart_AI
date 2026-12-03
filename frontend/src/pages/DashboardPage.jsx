@@ -33,12 +33,14 @@ import { getCropMeta } from '../constants/crops';
 import { useAuth } from '../context/AuthContext';
 import {
   fetchCropHistory,
+  fetchDiseaseHistory,
   fetchFarms,
   fetchFertilizerHistory,
   fetchHealthStatus,
   fetchIrrigationHistory,
   fetchMySoilRecords,
   fetchWeatherForecast,
+  fetchYieldHistory,
   getApiErrorMessage,
 } from '../services/api';
 
@@ -112,6 +114,8 @@ export default function DashboardPage() {
   const [weatherPreview, setWeatherPreview] = useState(null);
   const [latestFertilizer, setLatestFertilizer] = useState(null);
   const [latestIrrigation, setLatestIrrigation] = useState(null);
+  const [diseaseHistory, setDiseaseHistory] = useState([]);
+  const [latestYield, setLatestYield] = useState(null);
 
   const loadDashboardData = async () => {
     setHealthState((prev) => ({ ...prev, loading: true, error: null }));
@@ -124,6 +128,8 @@ export default function DashboardPage() {
       soilResult,
       fertHistResult,
       irrigHistResult,
+      diseaseHistResult,
+      yieldHistResult,
     ] = await Promise.allSettled([
       fetchHealthStatus(),
       fetchFarms(),
@@ -131,6 +137,8 @@ export default function DashboardPage() {
       fetchMySoilRecords(),
       fetchFertilizerHistory(),
       fetchIrrigationHistory(),
+      fetchDiseaseHistory(),
+      fetchYieldHistory(),
     ]);
 
     if (healthResult.status === 'fulfilled') {
@@ -193,6 +201,14 @@ export default function DashboardPage() {
 
     if (irrigHistResult.status === 'fulfilled') {
       setLatestIrrigation((irrigHistResult.value.history || [])[0] || null);
+    }
+
+    if (diseaseHistResult.status === 'fulfilled') {
+      setDiseaseHistory(diseaseHistResult.value.predictions || []);
+    }
+
+    if (yieldHistResult.status === 'fulfilled') {
+      setLatestYield((yieldHistResult.value.predictions || [])[0] || null);
     }
   };
 
@@ -365,12 +381,22 @@ export default function DashboardPage() {
         />
         <StatCard
           title="Expected Yield"
-          value="—"
-          subtitle="Regression model estimates arrive in Phase 5"
-          badge="Phase 5"
+          value={
+            latestYield
+              ? `${Number(latestYield.predictedYieldPerHectare).toFixed(2)} t/ha`
+              : 'Not Forecast'
+          }
+          subtitle={
+            latestYield
+              ? `${latestYield.crop} • Total: ${Number(
+                  latestYield.estimatedTotalProduction
+                ).toFixed(2)} t`
+              : 'Run regression estimate in Yield Prediction'
+          }
+          badge={latestYield ? 'ML Forecast' : 'Phase 5'}
           icon={FiTrendingUp}
           loading={farmState.loading}
-          tone="slate"
+          tone={latestYield ? 'green' : 'slate'}
         />
       </section>
 
@@ -607,16 +633,59 @@ export default function DashboardPage() {
           <div className="agri-card p-6">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-base font-bold text-slate-900">Disease Detection History</h2>
-              <FiShield className="h-4 w-4 text-slate-400" />
+              <Link
+                to="/disease-detection"
+                className="text-xs font-semibold text-agri-primary hover:underline"
+              >
+                {diseaseHistory.length > 0 ? 'Scan / View All' : 'Open Scanner'}
+              </Link>
             </div>
-            <EmptyState
-              icon={FiShield}
-              badge="Phase 5 (MobileNetV2)"
-              title="No Leaf Scans Recorded"
-              description="Uploaded leaf images and preliminary confidence results will appear here."
-              actionLabel="View Disease Module"
-              actionTo="/disease-detection"
-            />
+            {diseaseHistory.length === 0 ? (
+              <EmptyState
+                icon={FiShield}
+                badge="Phase 5 (MobileNetV2)"
+                title="No Leaf Scans Recorded"
+                description="Uploaded leaf images and preliminary confidence results will appear here."
+                actionLabel="Scan Leaf Image"
+                actionTo="/disease-detection"
+              />
+            ) : (
+              <div className="space-y-3">
+                {diseaseHistory.slice(0, 3).map((scan) => (
+                  <Link
+                    key={scan._id}
+                    to="/disease-detection"
+                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3 transition hover:border-emerald-200 hover:bg-agri-secondary/30"
+                  >
+                    <div className="flex min-w-0 items-center gap-3">
+                      <img
+                        src={scan.imageUrl}
+                        alt={scan.predictedDisease}
+                        className="h-10 w-10 shrink-0 rounded-lg border border-slate-200 object-cover bg-white"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-slate-900">
+                          {scan.predictedCrop} — {scan.predictedDisease}
+                        </p>
+                        <p className="truncate text-[11px] text-slate-500">
+                          {scan.farmId?.farmName || 'Farm'} •{' '}
+                          {new Date(scan.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                        scan.isUncertain
+                          ? 'bg-agri-accentSoft text-amber-800'
+                          : 'bg-agri-secondary text-agri-primary'
+                      }`}
+                    >
+                      {(scan.confidence * 100).toFixed(1)}%
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </section>

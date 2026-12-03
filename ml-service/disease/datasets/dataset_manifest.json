@@ -1,0 +1,83 @@
+{
+  "sourceRepository": "https://github.com/spMohanty/PlantVillage-Dataset",
+  "licenseNote": "PlantVillage dataset (CC0 1.0 Public Domain Dedication per original release)",
+  "subsetPath": "raw/color",
+  "maxImagesPerClass": 150,
+  "classes": {
+    "Corn_(maize)___Common_rust_": {
+      "availableInSource": 1000,
+      "savedImages": 150,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 0
+    },
+    "Corn_(maize)___Northern_Leaf_Blight": {
+      "availableInSource": 985,
+      "savedImages": 150,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 0
+    },
+    "Corn_(maize)___healthy": {
+      "availableInSource": 1000,
+      "savedImages": 150,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 0
+    },
+    "Pepper,_bell___Bacterial_spot": {
+      "availableInSource": 997,
+      "savedImages": 150,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 0
+    },
+    "Pepper,_bell___healthy": {
+      "availableInSource": 1000,
+      "savedImages": 150,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 0
+    },
+    "Potato___Early_blight": {
+      "availableInSource": 1000,
+      "savedImages": 150,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 0
+    },
+    "Potato___Late_blight": {
+      "availableInSource": 1000,
+      "savedImages": 150,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 0
+    },
+    "Potato___healthy": {
+      "availableInSource": 152,
+      "savedImages": 150,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 0
+    },
+    "Tomato___Bacterial_spot": {
+      "availableInSource": 1000,
+      "savedImages": 150,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 0
+    },
+    "Tomato___Early_blight": {
+      "availableInSource": 1000,
+      "savedImages": 150,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 0
+    },
+    "Tomato___Late_blight": {
+      "availableInSource": 1000,
+      "savedImages": 149,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 1
+    },
+    "Tomato___healthy": {
+      "availableInSource": 1000,
+      "savedImages": 150,
+      "corruptedSkipped": 0,
+      "duplicatesSkipped": 0
+    }
+  },
+  "totalSavedImages": 1799,
+  "corruptedSkipped": 0,
+  "duplicatesSkipped": 1
+}

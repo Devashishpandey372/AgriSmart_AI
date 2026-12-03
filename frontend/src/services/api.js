@@ -180,4 +180,43 @@ export async function fetchIrrigationHistory(farmId = null) {
   return response.data;
 }
 
+// Crop Disease Detection APIs (Phase 5)
+export async function predictLeafDisease({ farmId, file }) {
+  const formData = new FormData();
+  formData.append('farmId', farmId);
+  formData.append('image', file);
+  const response = await api.post('/disease/predict', formData, {
+    timeout: 25000,
+    headers: { 'Content-Type': 'multipart/form-data' },
+  });
+  return response.data;
+}
+
+export async function fetchDiseaseHistory(farmId = null) {
+  const url = farmId ? `/disease/history/${farmId}` : '/disease/history';
+  const response = await api.get(url);
+  return response.data;
+}
+
+export async function fetchDiseaseModelInfo() {
+  const response = await api.get('/disease/model-info');
+  return response.data;
+}
+
+export async function predictCropYield(payload) {
+  const response = await api.post('/yield/predict', payload);
+  return response.data;
+}
+
+export async function fetchYieldHistory(farmId = null) {
+  const url = farmId ? `/yield/history/${farmId}` : '/yield/history';
+  const response = await api.get(url);
+  return response.data;
+}
+
+export async function fetchYieldModelInfo() {
+  const response = await api.get('/yield/model-info');
+  return response.data;
+}
+
 export default api;

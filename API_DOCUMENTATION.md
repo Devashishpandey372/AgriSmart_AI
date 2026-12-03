@@ -61,16 +61,36 @@ Authentication uses an `httpOnly` JWT cookie (`agrismart_token`) set on registra
 
 ---
 
+### Crop Disease Detection (`/api/disease`) *(Protected, Farm Ownership Verified)*
+- `GET /api/disease/model-info` — Proxies MobileNetV2 metadata, `0.60` confidence threshold, supported `4` crops / `12` classes, and test metrics from FastAPI.
+- `POST /api/disease/predict` — Accepts `multipart/form-data` (`farmId` + `image` field, max `5 MB`, JPEG/PNG/WEBP via Multer `memoryStorage`). Verifies farm ownership, forwards bytes to FastAPI `POST /predict-disease` (`503` if FastAPI is unavailable), writes file to private `backend/uploads/disease/` only on ML success, saves `DiseasePrediction`, and returns `{ prediction, farm }`.
+- `GET /api/disease/history` & `GET /api/disease/history/:farmId` — Returns farmer's persisted leaf scans with protected `imageUrl` paths.
+- `GET /api/disease/image/:id` — Streams uploaded leaf image only after verifying JWT auth and ownership (`prediction.userId === req.user._id`, `403` otherwise).
+
+---
+
+### Crop Yield Prediction (`/api/yield`) *(Protected, Farm Ownership Verified)*
+- `GET /api/yield/model-info` — Proxies active regressor metadata, `54` supported crops (`Coconut` excluded due to unit mismatch), `6` seasons, `30` states, training medians, and validation/test metrics (`MAE`, `RMSE`, `R²`) from FastAPI.
+- `POST /api/yield/predict`
+  - **Body:** `{ farmId, crop, season, state?, areaHectares?, annualRainfall, fertilizerKgPerHectare?, pesticideKgPerHectare? }`
+  - **Behavior:** Auto-converts farm area from acres to hectares (`1 acre = 0.404686 ha`) if `areaHectares` is omitted, falls back to `farm.state` if `state` is omitted, calls FastAPI `POST /predict-yield`, saves `YieldPrediction`, and returns `{ prediction, farm }` containing both `predictedYieldPerHectare` (`tonnes/hectare`) and `estimatedTotalProduction` (`tonnes`).
+- `GET /api/yield/history` & `GET /api/yield/history/:farmId` — Returns owned yield forecast history.
+
+---
+
 ## 2. Python FastAPI ML Microservice (`http://127.0.0.1:8000`)
 
-Swagger UI at `http://127.0.0.1:8000/docs`.
-- `GET /health` — Model load status and active version.
-- `GET /model-info` — Selected model metadata and 5-model comparison table.
+Swagger UI at `http://127.0.0.1:8000/docs` (`v3.0.0`).
+- `GET /health` — Model readiness status across Crop, Disease, and Yield services (`modelsReady`, individual model versions).
+- `GET /model-info` — Crop Recommendation model metadata and 5-model comparison table.
 - `POST /predict-crop` — Predicts crop label + `predict_proba` confidence & alternatives.
+- `GET /disease-model-info` — Disease Detection MobileNetV2 metadata and `0.60` confidence threshold.
+- `POST /predict-disease` — Validates uploaded image (`5 MB`, JPEG/PNG/WEBP, Pillow integrity), runs MobileNetV2 (`224×224`), flags `isUncertain: true` below threshold, returns top 3 alternatives and advisory (`503` if artifacts missing).
+- `GET /yield-model-info` — Yield Regression metadata (`54` crops, `6` seasons, `30` states, dataset audit, temporal split stats, training medians).
+- `POST /predict-yield` — Rejects unsupported crops such as `Coconut` (`400`), applies training medians when optional fertilizer/pesticide inputs are omitted, predicts `predictedYieldPerHectare` and computes `estimatedTotalProduction` (`503` if artifacts missing).
 
 ---
 
 ## 3. Planned Endpoints (Upcoming Phases)
 
-- **Phase 5:** `POST /api/disease/predict`, `GET /api/disease/history/:farmId`, `POST /api/yield/predict`, `GET /api/yield/history/:farmId`
 - **Phase 6:** `POST /api/chat`, `GET /api/chat/history`
